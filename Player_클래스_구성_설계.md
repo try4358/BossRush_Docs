@@ -9,7 +9,7 @@
 - 프로젝트 기본 구조
 - 보스러시 협동 TPS 기본 기획서
 
-이 문서는 v0.1 범위(이동·질주·ADS, 다운·소생 반응)의 클래스 구성을 정한다. v0.2의 무기 교체·소모품·능력치 연동은 6절에 확장 지점만 적는다.
+이 문서는 v0.1 범위(이동·질주·ADS, 다운·소생 반응)의 클래스 구성을 정한다. v0.2의 무기 교체·소모품·능력치 연동은 6절에 확장 지점만 적는다. 클래스별 실제 코드는 `Player_클래스_구성_코드.md`에 있다.
 
 **이 설계는 초안이다.** Core의 `Types/`, `Interfaces/`, `Core/`가 아직 Develop에 없어서(`Source/BossRush/`는 `.gitkeep`뿐) `AHBCharacterBase`, `UHBHealthComponent`, `AHBPlayerState`의 실제 모양은 확인하지 못했다. Core가 올라오면 2절과 4절을 다시 맞춘다.
 
@@ -27,6 +27,8 @@
 | `UHBPlayerInputConfig` | `UDataAsset` | `IMC_Default`와 `IA_*` 8개 참조를 한 곳에 모음 | 1-3 |
 
 작업 일정의 0-2에는 캐릭터, AnimInstance, `UHBPlayerStatsDataAsset` 세 개만 적혀 있다. 이동 컴포넌트, 카메라 컴포넌트, 입력 설정 에셋은 이 설계에서 추가한 것이고, 이유는 3절에 있다.
+
+클래스는 아니지만 `HBPlayerTags.h/.cpp`에 `State.Player.*` 네이티브 태그를 둔다.
 
 ### 컴포넌트 구성
 
@@ -65,7 +67,8 @@ AHBPlayerCharacter
 | 조준 | `GetAimPoint(FVector& OutPoint)` | 카메라 컴포넌트의 1차 트레이스 결과를 전달 |
 | 반동 | `AddRecoil(float Pitch, float Yaw)` | 로컬 컨트롤러의 시점에 더함 |
 | 입력 | `SetupPlayerInputComponent`, `PawnClientRestart` | 액션 바인딩, 매핑 컨텍스트 등록 |
-| 방송 | `OnFireStarted`, `OnFireStopped`, `OnReloadRequested` | 사격·재장전 입력을 Combat에 넘기는 델리게이트 |
+| 무기 호출 | `GetWeaponHandler()` | `IHBWeaponHandler`를 구현한 컴포넌트를 찾아 `StartFire`, `StopFire`, `Reload`를 호출 |
+| 방송 | `GetAimStateChangedDelegate()` | 조준 상태가 바뀔 때 Combat에 알리는 델리게이트 |
 | 반응 | `HandleLifeStateChanged(...)` | `AHBPlayerState::OnLifeStateChanged`에 바인딩 |
 
 - 조준 시에는 `bUseControllerRotationYaw = true`, `bOrientRotationToMovement = false`로 바꿔 캐릭터가 카메라 방향을 보게 한다. 평상시는 반대다.
@@ -91,7 +94,7 @@ AHBPlayerCharacter
 | 질주 | `SprintSpeed` | 650 |
 | 걷기 | `WalkSpeed` | 450 |
 
-질주는 전방 입력이 있고 조준 중이 아닐 때만 유지된다.
+질주는 이동 입력이 있고 조준 중이 아닐 때만 유지된다. 평상시에는 캐릭터가 이동 방향으로 돌기 때문에 방향 제한은 두지 않는다.
 
 ### 2.3 UHBPlayerCameraComponent
 
@@ -177,10 +180,10 @@ AHBPlayerCharacter
 
 | 상대 | 내용 | 방식 |
 |---|---|---|
-| Combat | 사격·재장전 입력 전달 | 캐릭터가 `OnFireStarted`, `OnFireStopped`, `OnReloadRequested`를 방송하고 `UWeaponComponent`가 바인딩 |
-| Combat | 조준 정보 제공 | `GetAimPoint()`, `IsAiming()`, `IsMoving()` |
-| Combat | 반동 | Combat이 반동량을 넘기면 `AddRecoil()`이 시점에 적용 |
-| Combat | 재장전 상태 조회 | AnimInstance가 `bIsReloading`을 읽을 창구가 필요 |
+| Combat | 사격·재장전 입력 전달 | `UWeaponComponent`가 `IHBWeaponHandler`를 구현하고, 캐릭터가 `StartFire`, `StopFire`, `Reload`를 호출 |
+| Combat | 조준 정보 제공 | 캐릭터가 `IHBAimProvider`를 구현: `GetAimPoint()`, `IsAiming()`, `IsMoving()` |
+| Combat | 반동 | Combat이 반동량을 넘기면 `IHBAimProvider::AddRecoil()`이 시점에 적용 |
+| Combat | 재장전 상태 조회 | AnimInstance가 `IHBWeaponHandler::IsReloading()`을 읽음 |
 | Core | 상호작용 | `IA_Interact` → 화면 중앙 트레이스로 대상 탐색 → `AHBPlayerController::RequestInteract(Target)` |
 | Core | 체력 초기화 | 서버에서 `MaxHP`를 `UHBHealthComponent`에 전달 |
 | Core | 생존 상태 | `AHBPlayerState::OnLifeStateChanged` 구독 |
@@ -188,9 +191,11 @@ AHBPlayerCharacter
 
 ### Core에 요청할 것
 
-- **`Interfaces/IHBAimProvider`**: `GetAimPoint`, `IsAiming`, `IsMoving`, `AddRecoil`을 묶은 인터페이스. Combat이 `Player/` 헤더 없이 호출할 수 있다.
-- **재장전 상태 조회 창구**: `State.Player.Reloading` 태그 또는 무기 쪽 인터페이스. Combat과 같이 정한다.
-- **GameplayTags 등록**: `State.Player.Aiming`, `State.Player.Sprinting` (`DefaultEngine.ini`는 Core만 수정).
+- **`Interfaces/HBAimProvider.h`**: `GetAimPoint`, `IsAiming`, `IsMoving`, `AddRecoil`을 묶은 인터페이스. 캐릭터가 구현하고 Combat이 `Player/` 헤더 없이 호출한다.
+- **`Interfaces/HBWeaponHandler.h`**: `StartFire`, `StopFire`, `Reload`, `IsReloading`을 묶은 인터페이스. `UWeaponComponent`가 구현하고 Player가 `Combat/` 헤더 없이 호출한다. 캐릭터의 델리게이트에 Combat이 바인딩하는 방식은 Combat이 `Player/` 헤더를 include해야 해서 쓰지 않는다.
+- **`AHBCharacterBase`의 `FObjectInitializer` 생성자**: 없으면 기본 이동 컴포넌트를 `UHBPlayerMovementComponent`로 교체할 수 없다.
+
+상태 태그는 네이티브 태그로 코드에서 등록하므로 설정 파일 수정을 요청하지 않는다. Core가 `Types/`에 같은 태그를 정의하면 그쪽을 쓴다.
 
 ## 5. 정해야 할 것
 
@@ -209,7 +214,7 @@ AHBPlayerCharacter
 | 작업 | 바뀌는 곳 |
 |---|---|
 | 4-1 능력치 연동 | 이동 컴포넌트의 `GetMaxSpeed()`와 `MaxHP` 초기화가 DataAsset 대신 능력치 컴포넌트의 최종값을 읽는다. 속도 우선순위는 그대로다 |
-| 4-2 무기 교체 | `UHBPlayerInputConfig`에 액션 추가, 캐릭터에 방송 델리게이트 추가 |
+| 4-2 무기 교체 | `UHBPlayerInputConfig`에 액션 추가, `IHBWeaponHandler`에 함수 추가 |
 | 4-3 소모품 사용 | 위와 같다 |
 | 4-5 러시 단계별 입력 전환 | `PawnClientRestart()`의 매핑 컨텍스트 등록을 러시 단계에 따라 바꾼다 |
 

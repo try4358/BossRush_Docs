@@ -106,9 +106,9 @@ AHBCharacterBase(const FObjectInitializer& ObjectInitializer = FObjectInitialize
 
 **물어볼 것**
 
-- [ ] Core: 이번 주 초에 Develop에 넣을 수 있나? 늦어지면 Player는 카메라와 조준 상태부터 만들고 조준 속도는 뒤로 미룬다.
+- [x] Core: 이번 주 초에 Develop에 넣을 수 있나? 늦어지면 Player는 카메라와 조준 상태부터 만들고 조준 속도는 뒤로 미룬다.
 
-**결정:**
+**결정:** 제안대로 변경. Core 답변에 따라 Player가 구현해 PR #5로 올림 (2026-12-20). 머지되면 `AHBPlayerCharacter` 생성자에서 `UHBPlayerMovementComponent`로 교체한다.
 
 ## 3. 2주차 안에 정할 것
 

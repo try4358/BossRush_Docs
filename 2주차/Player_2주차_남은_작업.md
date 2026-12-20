@@ -16,7 +16,7 @@
 | E-4 | Player 캐릭터 이동 컴포넌트 교체 | PR #5 머지 대기 | 머지되면 바로 |
 | E-3 | 조준 상태 전달 경로를 이동 플래그 하나로 | E-4 뒤 | E-4와 같이 |
 | H-6 | 지연 넣고 조준 이동 확인 | E-4 뒤 | E-4와 같이 |
-| F-1 | `IA_Fire`, `IA_Reload` 입력 에셋 | 막히지 않음 | 지금 할 수 있다 |
+| F-1 | `IA_Fire`, `IA_Reload` 입력 에셋 | 끝남 (12/20, `a1e055e`) | 바인딩은 F-3에서 |
 | F-3 | 사격·재장전 입력을 무기로 전달 | Combat `IHBWeaponHandler` 없음 | Combat에 일정 확인 |
 | G-1, G-2 | 체력 0을 GameMode에 연결 | 안건 4 답변 없음, `UHBHealthComponent::ApplyDamage` TODO(Core) | Core 답변 확인 |
 | A-1 ~ A-3 | 안건 1, 2, 4 ~ 8 결정 | 답변 기록 없음 | 답변 확인 후 "결정" 칸 기록 |
@@ -45,7 +45,7 @@ PR #5 (`AHBCharacterBase` 생성자가 `FObjectInitializer`를 받게 변경)가
 
 ## 3. 사격 입력 (F)
 
-- [ ] **F-1.** `Content/Player/Input/IA_Fire`, `IA_Reload` (Digital bool)를 만들어 `IMC_Default`(마우스 왼쪽, R)와 `DA_PlayerInput`의 `FireAction`, `ReloadAction`에 연결한다. 슬롯은 `HBPlayerInputConfig.h`에 이미 있다. Combat 답을 기다리지 않고 할 수 있다.
+- [x] **F-1.** `Content/Player/Input/IA_Fire`, `IA_Reload` (Digital bool)를 만들어 `IMC_Default`(마우스 왼쪽, R)와 `DA_PlayerInput`의 `FireAction`, `ReloadAction`에 연결한다. 슬롯은 `HBPlayerInputConfig.h`에 이미 있다. Combat 답을 기다리지 않고 할 수 있다.
 - [ ] **F-3.** Combat의 `IHBWeaponHandler`(`StartFire`, `StopFire`, `Reload`, `IsReloading`)가 추가되면 입력을 넘긴다. 무기가 없으면 아무 일도 하지 않는다.
   - 지금 Combat의 `UHBWeaponComponent`에는 `RequestFireSingleShot()`만 있다. 인터페이스 없이 직접 부르지 않는다 (Player ↔ Combat 직접 include 금지, 안건 2).
 

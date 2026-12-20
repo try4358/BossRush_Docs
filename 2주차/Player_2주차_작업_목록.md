@@ -102,7 +102,7 @@ E, F, G가 이번 주 안에 풀리지 않아도 C, D만으로 이번 주 목표
 
 ### F. 사격 입력 전달 (안건 2가 풀린 뒤)
 
-- [ ] **F-1.** `IA_Fire`, `IA_Reload`를 만들어 `IMC_Default`(마우스 왼쪽, R)와 `DA_PlayerInput`에 연결한다.
+- [x] **F-1.** `IA_Fire`, `IA_Reload`를 만들어 `IMC_Default`(마우스 왼쪽, R)와 `DA_PlayerInput`에 연결한다.
 - [x] **F-2.** 합의한 인터페이스(초안: `IHBAimProvider`)를 캐릭터에 구현한다. D-5의 `GetAimPoint()`를 그대로 쓴다.
 - [ ] **F-3.** 사격·재장전 입력을 무기 쪽 인터페이스(초안: `IHBWeaponHandler`)로 넘긴다. 무기가 없으면 아무 일도 하지 않는다.
 

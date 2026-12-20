@@ -1,0 +1,195 @@
+# Player 파트(Part 2) 3주차 작업 목록
+
+작성일: 2026-12-20 (일) · 담당: Part 2 Player · 기간: 12/21 (월) ~ 12/25 (금)
+
+이번 주 목표는 개발 일정의 **"사격 자세·애니메이션" (3주, v0.1)** 이다. 2주차에서 넘어온 일(`2주차/Player_2주차_남은_작업.md`)도 같이 한다.
+
+기준:
+
+- `BossRush` `feature/Player/camera-aim` `199f3e3`, PR #4 (열림), PR #5 (열림)
+- `2주차/Player_2주차_남은_작업.md`, `2주차/Player_2주차_규격_안건.md` (이하 "안건 N")
+- `에셋_후보_목록.md` 2절 (애니메이션 보충)
+
+**확인하지 못한 것**: Notion 일정의 3주차 Player 항목 본문과 "파트별 주간 개발 목표" 문서는 읽지 못했다. 6절의 완료 기준은 내가 잡은 안이다. 12/25 (금)이 성탄절이라 실제 작업일은 4일로 잡았다.
+
+## 1. 시작할 때 상태
+
+| 항목 | 상태 | 이번 주 영향 |
+|---|---|---|
+| PR #4 (카메라·조준) | 열림, 리뷰·승인 없음 | 머지돼야 애니메이션 브랜치를 Develop에서 딸 수 있다 (B-1) |
+| PR #5 (`AHBCharacterBase` 생성자) | 열림 | 머지돼야 조준 이동 속도(A-1)를 연결할 수 있다 |
+| 애니메이션 에셋 | 프로젝트에는 템플릿 `Characters/Mannequins`의 기본 이동(`BS_MM_WalkRun`, `MM_Idle` 등)과 `ABP_Manny`뿐이다. 소총 자세, 스트레이프, 에임 오프셋은 없다 | 에셋부터 가져와야 한다 (C) |
+| `BP_HBPlayerCharacter` | 메시 `SKM_Manny`, 애님 `ABP_Manny` (템플릿) | Player용 AnimInstance로 바꾼다 (D) |
+| Combat `IHBWeaponHandler` | 없다 | 사격 입력 전달(F-3)과 사격 중 몸 방향(F)이 막혀 있다 |
+| 무기 붙이기 | Combat `AHBWeaponActor`는 메시와 `MuzzleSocketName`만 있다. 캐릭터 손 소켓은 아직 없다 | 소켓 이름을 Combat과 맞춘다 (G) |
+| 반동 수치 | `UHBWeaponDataAsset`에 `VerticalRecoil` 1.2, `HorizontalRecoilRange` 0.6, `RecoilRecoverySpeed`. 단위가 명세에 없다 | 안건 6이 정해져야 H를 한다 |
+| 안건 1, 2, 4 ~ 8 | "결정" 칸 비어 있음 | A-2에서 확인 |
+
+## 2. 막힌 것과 막히지 않은 것
+
+| 작업 | 결정이나 다른 파트를 기다려야 하나 |
+|---|---|
+| A-1. 조준 이동 속도 연결 | **그렇다.** PR #5 머지 |
+| C. 애니메이션 에셋 | 아니다. 바로 시작한다 |
+| D. AnimInstance, 이동 블렌드 | 아니다. 다만 안건 5 (bool vs 태그) 답이 태그로 오면 읽는 값을 바꾼다 |
+| E. 에임 오프셋 | 아니다 |
+| F. 사격 자세 | **일부.** 사격 입력이 무기까지 가려면 Combat `IHBWeaponHandler` (안건 2) |
+| G. 무기 소켓 | **일부.** 소켓 이름과 위치를 Combat과 맞춘다. 스켈레톤이 공용 폴더에 있다 |
+| H. 반동 | **그렇다.** 안건 6 (Combat), `IHBAimProvider` 함수 추가 허락 (Core) |
+
+C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 끝낼 수 있다.
+
+## 3. 작업 목록
+
+### A. 2주차에서 넘어온 것
+
+- [ ] **A-1. 조준 이동 속도 연결 (PR #5 머지 뒤).** `2주차/Player_2주차_남은_작업.md` 2절 순서대로 한다.
+  - E-4: `AHBPlayerCharacter` 생성자에서 `SetDefaultSubobjectClass<UHBPlayerMovementComponent>(ACharacter::CharacterMovementComponentName)`
+  - E-3: `Server_SetAiming` RPC 제거, 조준 상태는 이동 플래그 하나로
+  - H-6: `NetEmulation.PktLag 100`에서 조준 시작·해제 때 위치가 튀지 않고 속도가 270
+- [ ] **A-2. 답변 정리.** Core 요청 2 ~ 5번 답을 받았는지 확인하고 답변 기록과 안건 "결정" 칸에 옮긴다.
+  - **안건 5 (bool vs 태그)는 D 전에 필요하다.** AnimInstance가 조준 상태를 어디서 읽을지가 여기서 정해진다. 답이 없으면 `bIsAiming`을 읽고, 태그로 바뀌면 읽는 곳만 고친다.
+  - 안건 1 Combat 질문 (재장전 중 조준 해제)을 보냈는지 확인한다. F의 사격 자세와 겹친다.
+- [ ] **A-3. 입력 에셋 `IA_Fire`, `IA_Reload` (2주차 F-1).** 아직 안 했으면 이번 주 첫날 한다.
+- [ ] **A-4. PR #4 리뷰 대응과 머지.**
+
+### B. 브랜치
+
+- [ ] **B-1.** PR #4가 머지되면 `git fetch origin` 뒤 `git switch -c feature/Player/anim origin/Develop`.
+  - 머지가 늦으면 `feature/Player/camera-aim`에서 딴다. 머지된 뒤 Develop을 병합한다.
+- [ ] **B-2.** 첫 push는 `git push -u origin feature/Player/anim`.
+
+### C. 애니메이션 에셋 준비
+
+`에셋_후보_목록.md`의 권장 순서대로 v0.1은 UE5 마네킹 + Lyra 애니메이션으로 만든다. Lyra 애니메이션은 UE5 마네킹 스켈레톤 기준이라 리타겟 없이 쓸 수 있다. 외형을 Belica로 바꾸는 것은 v0.1 뒤에 정한다.
+
+- [ ] **C-1. 필요한 애니메이션만 가져온다.** Fab "Lyra Animation Sequences Only"에서 소총 기준으로 아래만 고른다. 팩 전체를 넣지 않는다.
+
+  | 용도 | 필요한 것 |
+  |---|---|
+  | 평상시 이동 | 소총 든 Idle, Jog 앞 (방향 회전형) |
+  | 조준 이동 | 소총 조준 Idle, 걷기 8방향 (앞, 뒤, 좌, 우, 대각 4) |
+  | 에임 오프셋 | 조준 자세 포즈 (위·중앙·아래 × 좌·중앙·우) |
+  | 점프 | 소총 든 점프 시작, 공중, 착지 |
+  | 사격 | 소총 사격 (추가 동작, Additive) 1개 |
+
+- [ ] **C-2. 폴더.** `Content/Player/Animations/`에 둔다. 공용 `Characters/Mannequins/` 폴더에는 넣지 않는다.
+- [ ] **C-3. 용량 확인.** 커밋 전에 가져온 에셋 크기를 본다. 쓰지 않는 시퀀스는 지운다. 큰 바이너리는 `[Asset]` 커밋으로 따로 올린다.
+
+### D. AnimInstance와 이동 블렌드
+
+- [ ] **D-1. `UHBPlayerAnimInstance` (C++).** `Source/BossRush/Player/HBPlayerAnimInstance.h/.cpp`. `NativeUpdateAnimation`에서 캐릭터와 이동 컴포넌트를 읽어 아래 값을 채운다. 애님 그래프는 이 값만 읽는다.
+
+  | 값 | 출처 |
+  |---|---|
+  | `GroundSpeed` | 속도의 XY 크기 |
+  | `Direction` | `UKismetAnimationLibrary::CalculateDirection(Velocity, ActorRotation)` (-180 ~ 180) |
+  | `bIsAiming` | 캐릭터 `bIsAiming` (복제값이라 다른 사람 화면에서도 맞다) |
+  | `bIsFalling` | 이동 컴포넌트 `IsFalling()` |
+  | `AimPitch`, `AimYaw` | `GetBaseAimRotation()`과 액터 회전의 차이 (E에서 사용) |
+
+  - 다른 사람 캐릭터에서는 `GetBaseAimRotation()`이 엔진이 복제하는 `RemoteViewPitch`를 쓴다. 따로 복제하지 않는다.
+  - `Build.cs`에 `AnimGraphRuntime`이 없으면 `CalculateDirection` 때문에 추가가 필요할 수 있다. `BossRush.Build.cs`는 Core 담당이라 필요하면 요청한다.
+- [ ] **D-2. `ABP_HBPlayer`.** `UHBPlayerAnimInstance`를 부모로 `Content/Player/Animations/ABP_HBPlayer`를 만들고, `BP_HBPlayerCharacter`의 Anim Class를 바꾼다.
+- [ ] **D-3. 이동 블렌드 스페이스.**
+  - `BS_Player_Rifle_Jog`: 평상시. 몸이 이동 방향을 보므로 `GroundSpeed`(0 ~ 450) 1축.
+  - `BS_Player_Rifle_Strafe`: 조준 중. `Direction`(-180 ~ 180) × `GroundSpeed`(0 ~ 270) 2축, 8방향.
+  - 스테이트 머신: `Locomotion`(평상시 ↔ 조준은 `bIsAiming`으로 블렌드) → `Jump`(시작, 공중, 착지).
+  - 2주차 D-4에서 적어 둔 "옆·뒤로 걸을 때 발 미끄러짐"이 여기서 없어져야 한다.
+- [ ] **D-4. 발 미끄러짐 조정.** 블렌드 스페이스 샘플 속도를 실제 이동 속도(450, 270)에 맞춘다. 맞지 않으면 애니메이션 재생 속도를 조정한다.
+
+### E. 에임 오프셋 (상하 조준 각도)
+
+- [ ] **E-1. `AO_Player_Rifle`.** `AimPitch`(-90 ~ 90) × `AimYaw`(-90 ~ 90). C-1의 조준 포즈 9개를 넣는다. 포즈는 Additive(Mesh Space)로 설정한다.
+- [ ] **E-2. 애님 그래프에 연결.** Locomotion 결과 위에 에임 오프셋을 얹는다. 평상시에도 위아래를 볼 때 상체가 따라가게 할지, 조준 중에만 할지는 해 보고 정한다 (기본안: 둘 다 적용, 평상시는 Yaw를 0으로).
+- [ ] **E-3. 다른 사람 화면 확인.** 상대가 위아래를 볼 때 상체가 따라 움직인다. `RemoteViewPitch`는 압축돼 복제되므로 약간 끊겨 보이면 AnimInstance에서 보간한다.
+
+### F. 사격 자세
+
+- [ ] **F-1. 사격 중 몸 방향.** 조준하지 않고 쏴도(허리 사격) 몸이 카메라 방향을 보게 한다. 2주차 D-4의 조준 중 회전 설정을 "조준 중이거나 사격 중"으로 넓힌다. 사격을 멈추고 잠시 뒤 원래대로 돌린다.
+  - 사격 입력이 Combat까지 가는 것(2주차 F-3)은 `IHBWeaponHandler`가 필요하다. 그전에는 `IA_Fire` 입력만 받아 몸 방향만 바꿔 둔다.
+  - 서버와 본인 클라이언트에서 똑같이 적용해야 위치 보정이 생기지 않는다. 사격 중 상태도 조준처럼 이동 플래그(`FLAG_Custom_1` 후보)로 실을지 정한다. 4주차 질주가 `FLAG_Custom_1`을 쓰기로 했으니 번호를 다시 정한다.
+- [ ] **F-2. 사격 동작.** 사격할 때 C-1의 Additive 사격 애니메이션을 상체에 재생한다 (Layered Blend per Bone, `spine_01` 위). 몽타주를 누가 재생할지(무기 발사 이벤트를 Player가 받나, Combat이 부르나)는 Combat과 맞춘다.
+- [ ] **F-3. 2주차 F-3 (사격·재장전 입력 전달).** `IHBWeaponHandler`가 이번 주에 추가되면 한다.
+
+### G. 무기 소켓
+
+- [ ] **G-1. 소켓 이름을 Combat과 맞춘다.** 안: `WeaponSocket_R` (`hand_r`에 붙임).
+- [ ] **G-2. 소켓 추가.** 스켈레톤(`SK_Mannequin`)은 공용 `Characters/Mannequins/` 폴더에 있다. 스켈레톤 대신 `SKM_Manny` 메시에 소켓을 다는 방법도 있다. 어느 쪽에 둘지 Core에 묻고 정한다.
+- [ ] **G-3. 위치 맞추기.** `BP_Weapon_AR`을 소켓 미리보기(Add Preview Asset)로 붙여 조준 자세에서 총구가 화면 중앙을 향하는지 본다. 무기마다 손잡이 위치가 다르면 Combat에 무기별 오프셋을 요청한다.
+- [ ] **G-4. 캐릭터가 소켓 이름을 알려 주는 함수.** Combat이 이름을 하드코딩하지 않게 `GetWeaponAttachSocketName()`을 둘지, 데이터 에셋에 둘지 Combat과 정한다. 인터페이스에 추가하려면 Core 허락이 필요하다.
+
+### H. 반동 (안건 6이 정해진 뒤)
+
+- [ ] **H-1. 안건 6 확정.** Combat이 한 발마다 반동량을 계산해 넘기고, Player가 시점에 더하고 회복한다는 안. `VerticalRecoil`의 단위(도?)도 같이 확인한다.
+- [ ] **H-2. `IHBAimProvider::AddRecoil(float Pitch, float Yaw, float RecoverySpeed)`.** `Interfaces/` 파일이라 Core 허락을 받고 추가한다.
+- [ ] **H-3. 시점 적용과 회복.** 본인 클라이언트에서만 실행한다. 받은 반동을 `AddControllerPitchInput`/`AddControllerYawInput`으로 바로 더하지 말고 목표량으로 쌓아 두고 Tick에서 나눠 적용한 뒤, `RecoverySpeed`로 되돌린다. 플레이어가 마우스로 직접 누른 만큼은 회복량에서 뺀다.
+- [ ] **H-4. 카메라 Tick과 합친다.** 2주차 C-2의 카메라 보간 Tick 안에서 같이 처리한다. 코드가 커지면 이때 `UHBPlayerCameraComponent`로 나눈다.
+
+안건 6이 이번 주에 정해지지 않으면 H는 다음 주로 넘긴다.
+
+### I. 멀티플레이 확인
+
+PIE: Net Mode = Play As Listen Server, Number of Players = 2. 맵은 `L_Test_Player`, 무기 확인은 `L_Test_Combat`.
+
+- [ ] **I-1.** 상대 화면에서 내 캐릭터가 평상시엔 이동 방향으로 뛰고, 조준 중엔 8방향으로 걷는다. 발이 미끄러지지 않는다.
+- [ ] **I-2.** 상대 화면에서 내가 위아래를 보면 상체가 따라간다 (에임 오프셋).
+- [ ] **I-3.** 점프 시작, 공중, 착지가 양쪽 화면에서 자연스럽다.
+- [ ] **I-4.** (F를 했다면) 허리 사격 때 몸이 카메라 방향으로 돌고, 상대 화면에서도 같다.
+- [ ] **I-5.** (A-1을 했다면) `NetEmulation.PktLag 100`에서 조준 이동 속도 270, 위치 튐 없음.
+- [ ] **I-6.** (G를 했다면) 무기가 손에 붙어 있고 조준 자세에서 총구가 화면 중앙 쪽을 향한다.
+
+### J. 마무리
+
+- [ ] **J-1.** 커밋. C++은 `[Feat]`, 에셋은 `[Asset]`, 프로젝트 설정은 `[Chore]`. 컴파일되지 않는 코드는 올리지 않는다.
+- [ ] **J-2.** 헤더를 바꿨으면 Live Coding을 쓰지 않고 에디터를 닫고 빌드한다 (팀 규칙).
+- [ ] **J-3.** Develop 최신 내용을 병합해 빌드한 뒤 PR을 올린다. 승인 1개.
+- [ ] **J-4.** Notion 개발일지를 쓴다.
+- [ ] **J-5.** 4주차 작업 목록을 쓴다 (질주·소생 동작, 안건 4·7).
+
+## 4. 요일별 순서
+
+| 요일 | 작업 |
+|---|---|
+| 월 12/21 | A-2 ~ A-4, B, C-1 ~ C-3, 안건 6·소켓 이름을 Combat에 질문 |
+| 화 12/22 | D-1 ~ D-3, PR #5가 머지됐으면 A-1 |
+| 수 12/23 | D-4, E-1 ~ E-3, G (소켓 답이 왔으면) |
+| 목 12/24 | F, H (안건 6이 정해졌으면), I-1 ~ I-6, 나온 문제 수정, J |
+| 금 12/25 | 성탄절 (쉼) |
+
+시간이 모자라면 H, G, F 순서로 뺀다. A-1, C, D, E는 빼지 않는다.
+
+## 5. 바뀌는 파일
+
+| 파일 | 내용 | 작업 |
+|---|---|---|
+| `Source/BossRush/Player/HBPlayerCharacter.h/.cpp` | 생성자 교체, `Server_SetAiming` 제거, 사격 중 몸 방향, 반동 | A-1, F, H |
+| `Source/BossRush/Player/HBPlayerMovementComponent.h/.cpp` | (필요하면) 사격 중 플래그 | F-1 |
+| `Source/BossRush/Player/HBPlayerAnimInstance.h/.cpp` | 새 파일 | D-1, E |
+| `Content/Player/Animations/` | 가져온 애니메이션, `ABP_HBPlayer`, 블렌드 스페이스, 에임 오프셋 | C, D, E, F-2 |
+| `Content/Player/BP_HBPlayerCharacter` | Anim Class 교체 | D-2 |
+| `Content/Player/Input/IA_Fire`, `IA_Reload`, `IMC_Default`, `Content/Data/Player/DA_PlayerInput` | 입력 에셋 | A-3 |
+
+다른 파트 폴더(`Core/`, `Types/`, `Interfaces/`, `Combat/`, `Characters/Mannequins/`)와 `Config/`, `BossRush.Build.cs`는 고치지 않고 담당자에게 요청한다.
+
+## 6. 완료 기준 (안)
+
+- 2인 리슨 서버 PIE에서 양쪽 모두 평상시 이동, 조준 8방향 이동, 점프 애니메이션이 상대 화면에서도 맞게 보인다.
+- 조준 중 위아래를 보면 상대 화면에서 상체가 따라간다.
+- 조준 이동 속도 270이 이동 예측으로 적용된다 (PR #5가 머지됐을 때).
+- 애니메이션 값은 `UHBPlayerAnimInstance` 한 곳에서 계산한다.
+- PR이 Develop에 올라가 있다.
+
+F, G, H는 다른 파트 답이 왔을 때만 완료 기준에 넣는다.
+
+## 7. 이번 주에 하지 않는 것
+
+| 항목 | 예정 주차 |
+|---|---|
+| 질주, 다운·기어가기·소생 자세, 상호작용 대상 찾기 | 4주 (안건 4, 7) |
+| 재장전 애니메이션 | Combat 재장전 구현 뒤 (Combat과 일정 확인) |
+| 관전 카메라 | 5주 전 (안건 8) |
+| 보조무기 전환 자세 | 6주 |
+| 외형을 Belica로 교체, 리타겟 | v0.1 뒤 결정 |
+| 크로스헤어, 탄퍼짐 표시 | UI 담당 |
+| 어깨 전환 | MVP 이후 |

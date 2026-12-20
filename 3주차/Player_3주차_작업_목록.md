@@ -61,9 +61,10 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
 ### C. 애니메이션 에셋 준비
 
-`에셋_후보_목록.md`의 권장 순서대로 v0.1은 UE5 마네킹 + Lyra 애니메이션으로 만든다. Lyra 애니메이션은 UE5 마네킹 스켈레톤 기준이라 리타겟 없이 쓸 수 있다. 외형을 Belica로 바꾸는 것은 v0.1 뒤에 정한다.
+`에셋_후보_목록.md`의 권장 순서대로 v0.1은 UE5 마네킹 + Lyra 애니메이션으로 만든다. Lyra 마네킹은 우리 템플릿 마네킹과 뼈 구조가 같지만 스켈레톤 에셋이 따로 있어서, 가져온 뒤 우리 `SK_Mannequin`용으로 리타겟한다 (뼈 구조가 같아 자동 리타겟으로 된다). 외형 교체는 v0.1 뒤에 정한다 (후보: `에셋_후보_목록.md` 1-1절).
 
-- [ ] **C-1. 필요한 애니메이션만 가져온다.** Fab "Lyra Animation Sequences Only"에서 소총 기준으로 아래만 고른다. 팩 전체를 넣지 않는다.
+- [ ] **C-0. Lyra 임시 프로젝트.** Launcher Fab 라이브러리에서 **Lyra Starter Game**(Epic, 무료)을 UE 5.5로 Create Project 한다. BossRush 폴더 바깥에 두고 레포에 넣지 않는다. "Lyra Animation Sequences Only"(개인 판매자, FBX)는 스켈레톤이 적혀 있지 않아 쓰지 않는다 (12/20 확인).
+- [ ] **C-1. 필요한 애니메이션만 가져온다.** Lyra 프로젝트에서 소총 기준으로 아래만 골라 Migrate로 BossRush `Content`에 넣고, **Retarget Animations**(Source: Lyra `SKM_Manny`, Target: 우리 `SKM_Manny`, 리타겟터 자동 생성)로 `/Game/Player/Animations/`에 복사본을 만든다. 순서는 `에셋_후보_목록.md` 2절 "가져오는 방법".
 
   | 용도 | 필요한 것 |
   |---|---|
@@ -74,7 +75,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
   | 사격 | 소총 사격 (추가 동작, Additive) 1개 |
 
 - [ ] **C-2. 폴더.** `Content/Player/Animations/`에 둔다. 공용 `Characters/Mannequins/` 폴더에는 넣지 않는다.
-- [ ] **C-3. 용량 확인.** 커밋 전에 가져온 에셋 크기를 본다. 쓰지 않는 시퀀스는 지운다. 큰 바이너리는 `[Asset]` 커밋으로 따로 올린다.
+- [ ] **C-3. 정리와 용량 확인.** Migrate로 들어온 Lyra 폴더(`Content/Characters/Heroes/` 등)를 지우고 `Content`에서 Fix Up Redirectors. `git status`에 `Content/Player/Animations/`만 남는지 본다. 쓰지 않는 시퀀스는 지운다. 큰 바이너리는 `[Asset]` 커밋으로 따로 올린다.
 
 ### D. AnimInstance와 이동 블렌드
 
@@ -151,7 +152,7 @@ PIE: Net Mode = Play As Listen Server, Number of Players = 2. 맵은 `L_Test_Pla
 
 | 요일 | 작업 |
 |---|---|
-| 월 12/21 | A-2 ~ A-4, B, C-1 ~ C-3, 안건 6·소켓 이름을 Combat에 질문 |
+| 월 12/21 | A-2 ~ A-4, B, C-0 ~ C-3, 안건 6·소켓 이름을 Combat에 질문 |
 | 화 12/22 | D-1 ~ D-3, PR #5가 머지됐으면 A-1 |
 | 수 12/23 | D-4, E-1 ~ E-3, G (소켓 답이 왔으면) |
 | 목 12/24 | F, H (안건 6이 정해졌으면), I-1 ~ I-6, 나온 문제 수정, J |

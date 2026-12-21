@@ -68,7 +68,7 @@ OnHealthDepleted → AHBGameMode::HandlePlayerHealthDepleted를 잇는 코드가
 
 | # | 답변 | 받은 날 |
 |---|---|---|
-| 1 | Player가 직접 구현해 Develop 대상 PR을 올려 달라고 함. PR #5로 올림 (`feature/Core/character-base-object-initializer`) | 2026-12-20 |
+| 1 | Player가 직접 구현해 Develop 대상 PR을 올려 달라고 함. PR #5로 올림 (`feature/Core/character-base-object-initializer`). 12/21 Core가 같은 변경을 Develop `0e9586e`로 직접 넣고 PR #5는 닫음 | 2026-12-20 |
 | 2 | | |
 | 3 | | |
 | 4 | | |

@@ -29,7 +29,7 @@
 
 | 작업 | 결정이나 다른 파트를 기다려야 하나 |
 |---|---|
-| A-1. 조준 이동 속도 연결 | **그렇다.** PR #5 머지 |
+| A-1. 조준 이동 속도 연결 | 12/21 풀림. 생성자 변경이 Develop `0e9586e`에 들어갔다 (PR #5는 닫힘) |
 | C. 애니메이션 에셋 | 아니다. 바로 시작한다 |
 | D. AnimInstance, 이동 블렌드 | 아니다. 조준 상태는 `IsAiming()`으로 읽어 태그 전환(A-5)과 상관없게 한다 |
 | E. 에임 오프셋 | 아니다 |
@@ -44,6 +44,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 ### A. 2주차에서 넘어온 것
 
 - [ ] **A-1. 조준 이동 속도 연결 (PR #5 머지 뒤).** `2주차/Player_2주차_남은_작업.md` 2절 순서대로 한다.
+  - 12/21: Core가 같은 생성자 변경을 Develop `0e9586e`로 직접 넣고 PR #5를 닫았다. `feature/Player/anim`에 Develop을 병합했으니(`1561c76`) 바로 할 수 있다. A-5 Player 쪽과 같이 한다.
   - E-4: `AHBPlayerCharacter` 생성자에서 `SetDefaultSubobjectClass<UHBPlayerMovementComponent>(ACharacter::CharacterMovementComponentName)`
   - E-3: `Server_SetAiming` RPC 제거, 조준 상태는 이동 플래그 하나로
   - H-6: `NetEmulation.PktLag 100`에서 조준 시작·해제 때 위치가 튀지 않고 속도가 270
@@ -51,9 +52,9 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
   - 12/21: 2번은 답을 받았다. 5번(조준 bool vs 태그, 안건 1)은 상태 태그로 정했다 (A-5). 3, 4번은 디스코드로 다시 묻는다.
   - 안건 1 Combat 질문 (재장전 중 조준 해제)을 보냈는지 확인한다. F의 사격 자세와 겹친다.
 - [x] **A-3. 입력 에셋 `IA_Fire`, `IA_Reload` (2주차 F-1).** 12/20에 끝냄 (`a1e055e`). 바인딩은 F-3에서 한다.
-- [ ] **A-4. PR #4 리뷰 대응과 머지.** 12/21 PR #4, #5에 리뷰어(HANSS-ExDB) 지정.
+- [x] **A-4. PR #4 리뷰 대응과 머지.** 12/21 PR #4, #5에 리뷰어(HANSS-ExDB) 지정. 12/21 PR #4 승인·머지 (`5a5e82a`). PR #5는 같은 변경이 Develop `0e9586e`에 먼저 들어가 닫힘.
 - [ ] **A-5. 조준 상태를 상태 태그로 전환.** 안건 1 결정 (12/21).
-  - [ ] 태그 그릇: `AHBCharacterBase`에 복제되는 `StateTags`와 `SetStateTag`, `HasStateTag`, `OnStateTagChanged`. Core 파일이라 `feature/Core/state-tags` 브랜치에서 Develop으로 PR, 리뷰어 HANSS-ExDB. 12/21 구현, 빌드 확인, PR #5와 충돌 없음. PR #6 (`0c5b0fd`) 올림, 리뷰 대기.
+  - [x] 태그 그릇: `AHBCharacterBase`에 복제되는 `StateTags`와 `SetStateTag`, `HasStateTag`, `OnStateTagChanged`. Core 파일이라 `feature/Core/state-tags` 브랜치에서 Develop으로 PR, 리뷰어 HANSS-ExDB. 12/21 구현, 빌드 확인, PR #5와 충돌 없음. PR #6 (`0c5b0fd`) 12/21 승인·머지 (`1c9b5fd`).
   - [ ] Player 쪽 (그릇이 머지된 뒤, A-1과 같이): `bIsAiming`·`OnRep_IsAiming`·복제 등록 삭제, `IsAiming()`은 `HasStateTag(State_Player_Aiming)`, `SetAiming()`은 `SetStateTag`, `OnStateTagChanged`에서 카메라·몸 방향 적용과 `OnAimStateChanged` 방송, `UpdateCamera()`는 `IsAiming()`.
   - [ ] 본인 클라이언트는 서버에서 늦게 온 Aiming 값을 이동 컴포넌트 `WantsToAim()`과 비교해 거른다 (예전 `COND_SkipOwner` 역할).
   - [ ] 확인: 2인 PIE에서 조준 키를 빠르게 연타해도 조준이 풀렸다 돌아오지 않는다.
@@ -62,8 +63,8 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
 - [x] **B-1.** PR #4가 머지되면 `git fetch origin` 뒤 `git switch -c feature/Player/anim origin/Develop`.
   - 머지가 늦으면 `feature/Player/camera-aim`에서 딴다. 머지된 뒤 Develop을 병합한다.
-  - 12/21: PR #4가 머지되지 않아 `feature/Player/camera-aim` `a1e055e`에서 땄다.
-- [ ] **B-2.** 첫 push는 `git push -u origin feature/Player/anim`.
+  - 12/21: PR #4가 머지되지 않아 `feature/Player/camera-aim` `a1e055e`에서 땄다. 같은 날 PR #4, #6이 머지되어 `origin/Develop`을 병합했다 (`1561c76`, 충돌 없음, 빌드 확인).
+- [x] **B-2.** 첫 push는 `git push -u origin feature/Player/anim`.
 
 ### C. 애니메이션 에셋 준비
 

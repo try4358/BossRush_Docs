@@ -30,7 +30,7 @@
 
 PR #5 (`AHBCharacterBase` 생성자가 `FObjectInitializer`를 받게 변경)가 Develop에 머지된 뒤 한다. 그전에는 `UHBPlayerMovementComponent`가 캐릭터에 붙지 않아 조준 중에도 속도가 450 그대로다.
 
-- [ ] **E-4.** `feature/Player/camera-aim`에 `origin/Develop`을 병합하고 `AHBPlayerCharacter` 생성자를 바꾼다.
+- [x] **E-4.** (12/21: PR #4가 이미 머지되어 Develop에서 `feature/Player/aim-movement`를 새로 땄다. 3주차 A-1) `feature/Player/camera-aim`에 `origin/Develop`을 병합하고 `AHBPlayerCharacter` 생성자를 바꾼다.
   ```cpp
   // HBPlayerCharacter.h
   AHBPlayerCharacter(const FObjectInitializer& ObjectInitializer);
@@ -39,9 +39,9 @@ PR #5 (`AHBCharacterBase` 생성자가 `FObjectInitializer`를 받게 변경)가
   	: Super(ObjectInitializer.SetDefaultSubobjectClass<UHBPlayerMovementComponent>(ACharacter::CharacterMovementComponentName))
   ```
   교체한 뒤 `BP_HBPlayerCharacter`를 열어 이동 컴포넌트 값과 메시 설정이 그대로인지 확인한다.
-- [ ] **E-3.** 이동 플래그(`FLAG_Custom_0`)로 서버가 조준 여부를 알게 되면 `Server_SetAiming` RPC를 지운다 (`HBPlayerCharacter.cpp:197`, `:334`). `bIsAiming` 복제와 `FOnAimStateChanged` 방송이 계속 되는지 본다.
-- [ ] **H-6.** 리슨 서버 2인 PIE, 콘솔 `NetEmulation.PktLag 100`. 조준을 시작하고 끝낼 때 위치가 튀지 않고 속도가 270인지 본다.
-- [ ] PR #4 본문의 "아직 연결되지 않은 부분"에서 이동 컴포넌트 항목을 고친다.
+- [x] **E-3.** (12/21 삭제) 이동 플래그(`FLAG_Custom_0`)로 서버가 조준 여부를 알게 되면 `Server_SetAiming` RPC를 지운다 (`HBPlayerCharacter.cpp:197`, `:334`). `bIsAiming` 복제와 `FOnAimStateChanged` 방송이 계속 되는지 본다.
+- [x] **H-6.** (12/21 통과: `p.VisualizeMovement 1`에서 조준 시 Max 450 → 270, `p.NetShowCorrections 1`에서 보정 없음) 리슨 서버 2인 PIE, 콘솔 `NetEmulation.PktLag 100`. 조준을 시작하고 끝낼 때 위치가 튀지 않고 속도가 270인지 본다.
+- [ ] ~~PR #4 본문의 "아직 연결되지 않은 부분"에서 이동 컴포넌트 항목을 고친다.~~ PR #4가 이미 머지되어 새 PR 본문에 적는다.
 
 ## 3. 사격 입력 (F)
 

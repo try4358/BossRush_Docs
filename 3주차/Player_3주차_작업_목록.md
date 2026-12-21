@@ -29,7 +29,7 @@
 
 | 작업 | 결정이나 다른 파트를 기다려야 하나 |
 |---|---|
-| A-1. 조준 이동 속도 연결 | 12/21 풀림. 생성자 변경이 Develop `0e9586e`에 들어갔다 (PR #5는 닫힘) |
+| A-1. 조준 이동 속도 연결 | 12/21 풀림. 생성자 변경이 Develop `0e9586e`에 들어갔다 (PR #5는 닫힘). 12/21 완료 |
 | C. 애니메이션 에셋 | 아니다. 바로 시작한다 |
 | D. AnimInstance, 이동 블렌드 | 아니다. 조준 상태는 `IsAiming()`으로 읽어 태그 전환(A-5)과 상관없게 한다 |
 | E. 에임 오프셋 | 아니다 |
@@ -43,8 +43,9 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
 ### A. 2주차에서 넘어온 것
 
-- [ ] **A-1. 조준 이동 속도 연결 (PR #5 머지 뒤).** `2주차/Player_2주차_남은_작업.md` 2절 순서대로 한다.
+- [x] **A-1. 조준 이동 속도 연결 (PR #5 머지 뒤).** `2주차/Player_2주차_남은_작업.md` 2절 순서대로 한다.
   - 12/21: Core가 같은 생성자 변경을 Develop `0e9586e`로 직접 넣고 PR #5를 닫았다. `feature/Player/anim`에 Develop을 병합했으니(`1561c76`) 바로 할 수 있다. A-5 Player 쪽과 같이 한다.
+  - 12/21 완료: A-5와 나눠 먼저 했다. 애니메이션 에셋 브랜치와 섞지 않게 Develop `9865fb2`에서 `feature/Player/aim-movement`를 땄다. 생성자 교체, `Server_SetAiming` 삭제, 빌드 확인. 2인 PIE + `PktLag 100`에서 `p.VisualizeMovement 1`로 조준 시 Max 450 → 270, `p.NetShowCorrections 1`로 보정 없음을 확인했다. PR #10 (`ddc479f`), 리뷰어 HANSS-ExDB.
   - E-4: `AHBPlayerCharacter` 생성자에서 `SetDefaultSubobjectClass<UHBPlayerMovementComponent>(ACharacter::CharacterMovementComponentName)`
   - E-3: `Server_SetAiming` RPC 제거, 조준 상태는 이동 플래그 하나로
   - H-6: `NetEmulation.PktLag 100`에서 조준 시작·해제 때 위치가 튀지 않고 속도가 270

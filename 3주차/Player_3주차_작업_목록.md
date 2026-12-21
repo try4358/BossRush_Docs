@@ -31,7 +31,7 @@
 |---|---|
 | A-1. 조준 이동 속도 연결 | **그렇다.** PR #5 머지 |
 | C. 애니메이션 에셋 | 아니다. 바로 시작한다 |
-| D. AnimInstance, 이동 블렌드 | 아니다. 다만 안건 5 (bool vs 태그) 답이 태그로 오면 읽는 값을 바꾼다 |
+| D. AnimInstance, 이동 블렌드 | 아니다. 조준 상태는 `IsAiming()`으로 읽어 태그 전환(A-5)과 상관없게 한다 |
 | E. 에임 오프셋 | 아니다 |
 | F. 사격 자세 | **일부.** 사격 입력이 무기까지 가려면 Combat `IHBWeaponHandler` (안건 2) |
 | G. 무기 소켓 | **일부.** 소켓 이름과 위치를 Combat과 맞춘다. 스켈레톤이 공용 폴더에 있다 |
@@ -48,34 +48,48 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
   - E-3: `Server_SetAiming` RPC 제거, 조준 상태는 이동 플래그 하나로
   - H-6: `NetEmulation.PktLag 100`에서 조준 시작·해제 때 위치가 튀지 않고 속도가 270
 - [ ] **A-2. 답변 정리.** Core 요청 2 ~ 5번 답을 받았는지 확인하고 답변 기록과 안건 "결정" 칸에 옮긴다.
-  - **안건 5 (bool vs 태그)는 D 전에 필요하다.** AnimInstance가 조준 상태를 어디서 읽을지가 여기서 정해진다. 답이 없으면 `bIsAiming`을 읽고, 태그로 바뀌면 읽는 곳만 고친다.
+  - 12/21: 2번은 답을 받았다. 5번(조준 bool vs 태그, 안건 1)은 상태 태그로 정했다 (A-5). 3, 4번은 디스코드로 다시 묻는다.
   - 안건 1 Combat 질문 (재장전 중 조준 해제)을 보냈는지 확인한다. F의 사격 자세와 겹친다.
 - [x] **A-3. 입력 에셋 `IA_Fire`, `IA_Reload` (2주차 F-1).** 12/20에 끝냄 (`a1e055e`). 바인딩은 F-3에서 한다.
-- [ ] **A-4. PR #4 리뷰 대응과 머지.**
+- [ ] **A-4. PR #4 리뷰 대응과 머지.** 12/21 PR #4, #5에 리뷰어(HANSS-ExDB) 지정.
+- [ ] **A-5. 조준 상태를 상태 태그로 전환.** 안건 1 결정 (12/21).
+  - [ ] 태그 그릇: `AHBCharacterBase`에 복제되는 `StateTags`와 `SetStateTag`, `HasStateTag`, `OnStateTagChanged`. Core 파일이라 `feature/Core/state-tags` 브랜치에서 Develop으로 PR, 리뷰어 HANSS-ExDB. 12/21 구현, 빌드 확인, PR #5와 충돌 없음. PR #6 (`0c5b0fd`) 올림, 리뷰 대기.
+  - [ ] Player 쪽 (그릇이 머지된 뒤, A-1과 같이): `bIsAiming`·`OnRep_IsAiming`·복제 등록 삭제, `IsAiming()`은 `HasStateTag(State_Player_Aiming)`, `SetAiming()`은 `SetStateTag`, `OnStateTagChanged`에서 카메라·몸 방향 적용과 `OnAimStateChanged` 방송, `UpdateCamera()`는 `IsAiming()`.
+  - [ ] 본인 클라이언트는 서버에서 늦게 온 Aiming 값을 이동 컴포넌트 `WantsToAim()`과 비교해 거른다 (예전 `COND_SkipOwner` 역할).
+  - [ ] 확인: 2인 PIE에서 조준 키를 빠르게 연타해도 조준이 풀렸다 돌아오지 않는다.
 
 ### B. 브랜치
 
-- [ ] **B-1.** PR #4가 머지되면 `git fetch origin` 뒤 `git switch -c feature/Player/anim origin/Develop`.
+- [x] **B-1.** PR #4가 머지되면 `git fetch origin` 뒤 `git switch -c feature/Player/anim origin/Develop`.
   - 머지가 늦으면 `feature/Player/camera-aim`에서 딴다. 머지된 뒤 Develop을 병합한다.
+  - 12/21: PR #4가 머지되지 않아 `feature/Player/camera-aim` `a1e055e`에서 땄다.
 - [ ] **B-2.** 첫 push는 `git push -u origin feature/Player/anim`.
 
 ### C. 애니메이션 에셋 준비
 
 `에셋_후보_목록.md`의 권장 순서대로 v0.1은 UE5 마네킹 + Lyra 애니메이션으로 만든다. Lyra 마네킹은 우리 템플릿 마네킹과 뼈 구조가 같지만 스켈레톤 에셋이 따로 있어서, 가져온 뒤 우리 `SK_Mannequin`용으로 리타겟한다 (뼈 구조가 같아 자동 리타겟으로 된다). 외형 교체는 v0.1 뒤에 정한다 (후보: `에셋_후보_목록.md` 1-1절).
 
-- [ ] **C-0. Lyra 임시 프로젝트.** Launcher Fab 라이브러리에서 **Lyra Starter Game**(Epic, 무료)을 UE 5.5로 Create Project 한다. BossRush 폴더 바깥에 두고 레포에 넣지 않는다. "Lyra Animation Sequences Only"(개인 판매자, FBX)는 스켈레톤이 적혀 있지 않아 쓰지 않는다 (12/20 확인).
-- [ ] **C-1. 필요한 애니메이션만 가져온다.** Lyra 프로젝트에서 소총 기준으로 아래만 골라 Migrate로 BossRush `Content`에 넣고, **Retarget Animations**(Source: Lyra `SKM_Manny`, Target: 우리 `SKM_Manny`, 리타겟터 자동 생성)로 `/Game/Player/Animations/`에 복사본을 만든다. 순서는 `에셋_후보_목록.md` 2절 "가져오는 방법".
+- [x] **C-0. Lyra 임시 프로젝트.** (12/21: `E:\Unreal_Projects\portfolio\LyraStarterGame`) Launcher Fab 라이브러리에서 **Lyra Starter Game**(Epic, 무료)을 UE 5.5로 Create Project 한다. BossRush 폴더 바깥에 두고 레포에 넣지 않는다. "Lyra Animation Sequences Only"(개인 판매자, FBX)는 스켈레톤이 적혀 있지 않아 쓰지 않는다 (12/20 확인).
+- [x] **C-1. 필요한 애니메이션만 가져온다.** Lyra 프로젝트에서 소총 기준으로 아래만 골라 Migrate로 BossRush `Content`에 넣고, **Retarget Animations**(Source: Lyra `SKM_Manny`, Target: 우리 `SKM_Manny`, 리타겟터 자동 생성)로 `/Game/Player/Animations/`에 복사본을 만든다. 순서는 `에셋_후보_목록.md` 2절 "가져오는 방법".
 
   | 용도 | 필요한 것 |
   |---|---|
   | 평상시 이동 | 소총 든 Idle, Jog 앞 (방향 회전형) |
-  | 조준 이동 | 소총 조준 Idle, 걷기 8방향 (앞, 뒤, 좌, 우, 대각 4) |
+  | 조준 이동 | 소총 조준 Idle, 걷기 4방향 (앞, 뒤, 좌, 우. Lyra에는 대각선이 없다) |
   | 에임 오프셋 | 조준 자세 포즈 (위·중앙·아래 × 좌·중앙·우) |
   | 점프 | 소총 든 점프 시작, 공중, 착지 |
   | 사격 | 소총 사격 (추가 동작, Additive) 1개 |
 
-- [ ] **C-2. 폴더.** `Content/Player/Animations/`에 둔다. 공용 `Characters/Mannequins/` 폴더에는 넣지 않는다.
-- [ ] **C-3. 정리와 용량 확인.** Migrate로 들어온 Lyra 폴더(`Content/Characters/Heroes/` 등)를 지우고 `Content`에서 Fix Up Redirectors. `git status`에 `Content/Player/Animations/`만 남는지 본다. 쓰지 않는 시퀀스는 지운다. 큰 바이너리는 `[Asset]` 커밋으로 따로 올린다.
+  12/21 결과 (`f7d9788`, 33개, 12MB):
+  - 이동 `MM_Rifle_Idle_Hipfire`, `Jog_Fwd`, `Idle_ADS`, `Walk_Fwd/Bwd/Left/Right`
+  - 점프 `MM_Rifle_Jump_Start`, `Start_Loop`, `Apex`, `Fall_Loop`, `Fall_Land`, `RecoveryAdditive`
+  - 에임 오프셋 `MM_Rifle_Idle_ADS_AO_*`, `MM_Rifle_Idle_Hipfire_AO_*` 각 9개 (CC, CU, CD, LC, LU, LD, RC, RU, RD)
+  - 사격 `MM_Rifle_Fire` (Mesh Space Additive), 재장전 `MM_Rifle_Reload` (재장전 작업 때 쓰려고 같이 가져옴)
+  - 리타겟한 AO 포즈 16개의 기준 자세가 원본 `00_Migrate/..._AO_CC`를 가리켰다. 원본 CC를 지울 때 Replace References로 복사본 CC로 바꿨다.
+  - 노티파이, AnimModifier, `LyraGame` 참조는 복사본에 남지 않았다.
+
+- [x] **C-2. 폴더.** `Content/Player/Animations/`에 둔다. 공용 `Characters/Mannequins/` 폴더에는 넣지 않는다.
+- [x] **C-3. 정리와 용량 확인.** (12/21: 원본 31개가 에디터 재시작 뒤에도 "메모리 참조"로 지워지지 않아, 디스크 참조가 없는 것을 확인하고 에디터를 닫은 채 `00_Migrate/`, `Characters/Heroes/`를 지웠다.) Migrate로 들어온 Lyra 폴더(`Content/Characters/Heroes/` 등)를 지우고 `Content`에서 Fix Up Redirectors. `git status`에 `Content/Player/Animations/`만 남는지 본다. 쓰지 않는 시퀀스는 지운다. 큰 바이너리는 `[Asset]` 커밋으로 따로 올린다.
 
 ### D. AnimInstance와 이동 블렌드
 
@@ -85,7 +99,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
   |---|---|
   | `GroundSpeed` | 속도의 XY 크기 |
   | `Direction` | `UKismetAnimationLibrary::CalculateDirection(Velocity, ActorRotation)` (-180 ~ 180) |
-  | `bIsAiming` | 캐릭터 `bIsAiming` (복제값이라 다른 사람 화면에서도 맞다) |
+  | `bIsAiming` | 캐릭터 `IsAiming()` (상태 태그 `State.Player.Aiming`. 복제값이라 다른 사람 화면에서도 맞다) |
   | `bIsFalling` | 이동 컴포넌트 `IsFalling()` |
   | `AimPitch`, `AimYaw` | `GetBaseAimRotation()`과 액터 회전의 차이 (E에서 사용) |
 
@@ -94,7 +108,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 - [ ] **D-2. `ABP_HBPlayer`.** `UHBPlayerAnimInstance`를 부모로 `Content/Player/Animations/ABP_HBPlayer`를 만들고, `BP_HBPlayerCharacter`의 Anim Class를 바꾼다.
 - [ ] **D-3. 이동 블렌드 스페이스.**
   - `BS_Player_Rifle_Jog`: 평상시. 몸이 이동 방향을 보므로 `GroundSpeed`(0 ~ 450) 1축.
-  - `BS_Player_Rifle_Strafe`: 조준 중. `Direction`(-180 ~ 180) × `GroundSpeed`(0 ~ 270) 2축, 8방향.
+  - `BS_Player_Rifle_Strafe`: 조준 중. `Direction`(-180 ~ 180) × `GroundSpeed`(0 ~ 270) 2축. 4방향(앞·뒤·좌·우) 샘플을 넣고 대각선은 블렌드로 만든다.
   - 스테이트 머신: `Locomotion`(평상시 ↔ 조준은 `bIsAiming`으로 블렌드) → `Jump`(시작, 공중, 착지).
   - 2주차 D-4에서 적어 둔 "옆·뒤로 걸을 때 발 미끄러짐"이 여기서 없어져야 한다.
 - [ ] **D-4. 발 미끄러짐 조정.** 블렌드 스페이스 샘플 속도를 실제 이동 속도(450, 270)에 맞춘다. 맞지 않으면 애니메이션 재생 속도를 조정한다.
@@ -110,7 +124,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 - [ ] **F-1. 사격 중 몸 방향.** 조준하지 않고 쏴도(허리 사격) 몸이 카메라 방향을 보게 한다. 2주차 D-4의 조준 중 회전 설정을 "조준 중이거나 사격 중"으로 넓힌다. 사격을 멈추고 잠시 뒤 원래대로 돌린다.
   - 사격 입력이 Combat까지 가는 것(2주차 F-3)은 `IHBWeaponHandler`가 필요하다. 그전에는 `IA_Fire` 입력만 받아 몸 방향만 바꿔 둔다.
   - 서버와 본인 클라이언트에서 똑같이 적용해야 위치 보정이 생기지 않는다. 사격 중 상태도 조준처럼 이동 플래그(`FLAG_Custom_1` 후보)로 실을지 정한다. 4주차 질주가 `FLAG_Custom_1`을 쓰기로 했으니 번호를 다시 정한다.
-- [ ] **F-2. 사격 동작.** 사격할 때 C-1의 Additive 사격 애니메이션을 상체에 재생한다 (Layered Blend per Bone, `spine_01` 위). 몽타주를 누가 재생할지(무기 발사 이벤트를 Player가 받나, Combat이 부르나)는 Combat과 맞춘다.
+- [ ] **F-2. 사격 동작.** 사격할 때 C-1의 Additive 사격 애니메이션을 상체에 재생한다 (Layered Blend per Bone, `spine_01` 위). `MM_Rifle_Fire`는 Mesh Space Additive라 `Apply Mesh Space Additive` 노드로 얹는다. 몽타주를 누가 재생할지(무기 발사 이벤트를 Player가 받나, Combat이 부르나)는 Combat과 맞춘다.
 - [ ] **F-3. 2주차 F-3 (사격·재장전 입력 전달).** `IHBWeaponHandler`가 이번 주에 추가되면 한다.
 
 ### G. 무기 소켓
@@ -133,7 +147,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
 PIE: Net Mode = Play As Listen Server, Number of Players = 2. 맵은 `L_Test_Player`, 무기 확인은 `L_Test_Combat`.
 
-- [ ] **I-1.** 상대 화면에서 내 캐릭터가 평상시엔 이동 방향으로 뛰고, 조준 중엔 8방향으로 걷는다. 발이 미끄러지지 않는다.
+- [ ] **I-1.** 상대 화면에서 내 캐릭터가 평상시엔 이동 방향으로 뛰고, 조준 중엔 4방향(대각선은 블렌드)으로 걷는다. 발이 미끄러지지 않는다.
 - [ ] **I-2.** 상대 화면에서 내가 위아래를 보면 상체가 따라간다 (에임 오프셋).
 - [ ] **I-3.** 점프 시작, 공중, 착지가 양쪽 화면에서 자연스럽다.
 - [ ] **I-4.** (F를 했다면) 허리 사격 때 몸이 카메라 방향으로 돌고, 상대 화면에서도 같다.
@@ -164,7 +178,8 @@ PIE: Net Mode = Play As Listen Server, Number of Players = 2. 맵은 `L_Test_Pla
 
 | 파일 | 내용 | 작업 |
 |---|---|---|
-| `Source/BossRush/Player/HBPlayerCharacter.h/.cpp` | 생성자 교체, `Server_SetAiming` 제거, 사격 중 몸 방향, 반동 | A-1, F, H |
+| `Source/BossRush/Core/HBCharacterBase.h/.cpp` | 상태 태그 그릇 (Core 파일, Player가 대신 구현해 Core 리뷰) | A-5 |
+| `Source/BossRush/Player/HBPlayerCharacter.h/.cpp` | 생성자 교체, `Server_SetAiming` 제거, 조준 상태 태그 전환, 사격 중 몸 방향, 반동 | A-1, A-5, F, H |
 | `Source/BossRush/Player/HBPlayerMovementComponent.h/.cpp` | (필요하면) 사격 중 플래그 | F-1 |
 | `Source/BossRush/Player/HBPlayerAnimInstance.h/.cpp` | 새 파일 | D-1, E |
 | `Content/Player/Animations/` | 가져온 애니메이션, `ABP_HBPlayer`, 블렌드 스페이스, 에임 오프셋 | C, D, E, F-2 |
@@ -175,7 +190,7 @@ PIE: Net Mode = Play As Listen Server, Number of Players = 2. 맵은 `L_Test_Pla
 
 ## 6. 완료 기준 (안)
 
-- 2인 리슨 서버 PIE에서 양쪽 모두 평상시 이동, 조준 8방향 이동, 점프 애니메이션이 상대 화면에서도 맞게 보인다.
+- 2인 리슨 서버 PIE에서 양쪽 모두 평상시 이동, 조준 4방향(대각선 블렌드) 이동, 점프 애니메이션이 상대 화면에서도 맞게 보인다.
 - 조준 중 위아래를 보면 상대 화면에서 상체가 따라간다.
 - 조준 이동 속도 270이 이동 예측으로 적용된다 (PR #5가 머지됐을 때).
 - 애니메이션 값은 `UHBPlayerAnimInstance` 한 곳에서 계산한다.

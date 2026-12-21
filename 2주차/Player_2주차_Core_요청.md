@@ -72,4 +72,4 @@ OnHealthDepleted → AHBGameMode::HandlePlayerHealthDepleted를 잇는 코드가
 | 2 | | |
 | 3 | | |
 | 4 | | |
-| 5 | | |
+| 5 | 상태 태그(`State.Player.Aiming`)로 하기로 함. 태그를 담는 그릇이 없어 Player가 `AHBCharacterBase`에 구현해 `feature/Core/state-tags`로 올린다 | 2026-12-21 |

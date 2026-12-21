@@ -44,9 +44,14 @@
 **물어볼 것**
 
 - [ ] Combat: 무기가 조준을 막거나 풀어야 하는 경우가 있나? (예: 재장전 중 조준 해제)
-- [ ] Core: bool 복제 + 태그 파생으로 가도 되나, 태그만 써야 하나?
+- [x] Core: bool 복제 + 태그 파생으로 가도 되나, 태그만 써야 하나?
 
-**결정:**
+**결정:** 코어 시스템 규칙 5에 따라 조준 상태는 `State.Player.Aiming` 상태 태그로 둔다 (2026-12-21). `bIsAiming` bool은 없앤다.
+
+- 태그 그릇(`AHBCharacterBase::StateTags`, 복제)과 `SetStateTag`, `HasStateTag`, `OnStateTagChanged`는 Player가 구현해 Core 브랜치 `feature/Core/state-tags`로 올린다.
+- 조준 상태를 가진 곳은 캐릭터(상태 태그)다. Combat·UI·애니메이션은 `IsAiming()`과 `FOnAimStateChanged`로 읽는다.
+- 이동 예측용 `FLAG_Custom_0`는 그대로 둔다. 서버에 "조준 중"을 전하는 통로이고, 상태 자체는 태그에 둔다.
+- Combat 질문(재장전 중 조준 해제)은 아직 열려 있다.
 
 ### 안건 2. Player ↔ Combat 연결 방식
 

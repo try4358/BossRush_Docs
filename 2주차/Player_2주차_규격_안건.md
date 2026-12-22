@@ -97,7 +97,7 @@ public:
 - [ ] Combat: `FireMontage`, `ReloadMontage`는 누가 재생하나? 캐릭터 메시용인가, 무기 메시용인가?
 - [ ] Core: `Interfaces/`에 파일을 추가하는 일은 누가 하나?
 
-**결정:**
+**결정:** 인터페이스 두 개로 연결한다. Player가 `IHBAimProvider`, Combat이 `IHBWeaponHandler`를 각자 구현한다 (Core 요청 2번 답, 2026-12-21). 사격 동작(`FireMontage`)은 Player가 재생한다. 재장전을 시작하면 조준을 푼다 (2026-12-22, Player 결정. CoD MW 이전 시리즈, Tarkov·BF6의 기본 동작과 같다). "재장전 중 조준 유지"는 나중에 업그레이드·모드로 추가할 수 있게 조건 확인을 한 함수에 모아 둔다.
 
 ### 안건 3. `AHBCharacterBase` 생성자 변경 (1주차 A-1)
 

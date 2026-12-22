@@ -54,11 +54,16 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
   - 안건 1 Combat 질문 (재장전 중 조준 해제)을 보냈는지 확인한다. F의 사격 자세와 겹친다.
 - [x] **A-3. 입력 에셋 `IA_Fire`, `IA_Reload` (2주차 F-1).** 12/20에 끝냄 (`a1e055e`). 바인딩은 F-3에서 한다.
 - [x] **A-4. PR #4 리뷰 대응과 머지.** 12/21 PR #4, #5에 리뷰어(HANSS-ExDB) 지정. 12/21 PR #4 승인·머지 (`5a5e82a`). PR #5는 같은 변경이 Develop `0e9586e`에 먼저 들어가 닫힘.
-- [ ] **A-5. 조준 상태를 상태 태그로 전환.** 안건 1 결정 (12/21).
+- [x] **A-5. 조준 상태를 상태 태그로 전환.** 안건 1 결정 (12/21).
   - [x] 태그 그릇: `AHBCharacterBase`에 복제되는 `StateTags`와 `SetStateTag`, `HasStateTag`, `OnStateTagChanged`. Core 파일이라 `feature/Core/state-tags` 브랜치에서 Develop으로 PR, 리뷰어 HANSS-ExDB. 12/21 구현, 빌드 확인, PR #5와 충돌 없음. PR #6 (`0c5b0fd`) 12/21 승인·머지 (`1c9b5fd`).
-  - [ ] Player 쪽 (그릇이 머지된 뒤, A-1과 같이): `bIsAiming`·`OnRep_IsAiming`·복제 등록 삭제, `IsAiming()`은 `HasStateTag(State_Player_Aiming)`, `SetAiming()`은 `SetStateTag`, `OnStateTagChanged`에서 카메라·몸 방향 적용과 `OnAimStateChanged` 방송, `UpdateCamera()`는 `IsAiming()`.
-  - [ ] 본인 클라이언트는 서버에서 늦게 온 Aiming 값을 이동 컴포넌트 `WantsToAim()`과 비교해 거른다 (예전 `COND_SkipOwner` 역할).
-  - [ ] 확인: 2인 PIE에서 조준 키를 빠르게 연타해도 조준이 풀렸다 돌아오지 않는다.
+  - [x] Player 쪽 (그릇이 머지된 뒤, A-1과 같이): `bIsAiming`·`OnRep_IsAiming`·복제 등록 삭제, `IsAiming()`은 `HasStateTag(State_Player_Aiming)`, `SetAiming()`은 `SetStateTag`, `OnStateTagChanged`에서 카메라·몸 방향 적용과 `OnAimStateChanged` 방송, `UpdateCamera()`는 `IsAiming()`.
+    - 12/22: `feature/Player/anim`에 Develop 병합(`21983b3`) 뒤 작성, 빌드·PIE 확인, `59a7919`.
+  - [x] 본인 클라이언트는 서버에서 늦게 온 Aiming 값을 거른다 (예전 `COND_SkipOwner` 역할).
+    - 12/22 구현 방식: 원격 클라이언트의 본인 화면은 태그를 직접 바꾸지 않는다. `IsAiming()`은 이동 컴포넌트 `WantsToAim()`을 돌려주고, `SetAiming()`이 입력이 바뀔 때 바로 화면에 반영한다. `OnStateTagChanged`는 이 경우 Aiming 변경을 무시한다. 태그를 본인 화면에서도 바꾸면, 서버의 늦은 값이 남아 있을 때 `SetStateTag`가 "같은 값"으로 보고 넘어가 화면이 안 바뀌는 문제가 있어서다.
+    - 그래서 본인 클라이언트에서 `HasStateTag(State_Player_Aiming)`은 서버 값이라 늦을 수 있다. 조준 여부는 `IsAiming()`으로 읽는다.
+    - 서버가 조준을 강제로 풀어야 하는 상태(다운 등)는 본인 클라이언트의 `CanAim()`에서도 막아야 한다 (4주차).
+  - [x] 재장전하면 조준 해제 (12/22 결정): `IA_Reload` Started에 `Input_ReloadStarted` 연결. 조건은 `CanAim()`, `CanAimWhileReloading()`(지금은 false) 한 곳에 모았다. `IsReloading()`은 `IHBWeaponHandler`가 들어올 때까지 false.
+  - [x] 확인: 2인 PIE에서 조준 키를 빠르게 연타해도 조준이 풀렸다 돌아오지 않는다. (12/22 PIE 확인, `59a7919`)
 
 ### B. 브랜치
 

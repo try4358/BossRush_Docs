@@ -100,7 +100,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
 ### D. AnimInstance와 이동 블렌드
 
-- [ ] **D-1. `UHBPlayerAnimInstance` (C++).** `Source/BossRush/Player/HBPlayerAnimInstance.h/.cpp`. `NativeUpdateAnimation`에서 캐릭터와 이동 컴포넌트를 읽어 아래 값을 채운다. 애님 그래프는 이 값만 읽는다.
+- [x] **D-1. `UHBPlayerAnimInstance` (C++).** 12/22 완료 (`b86a6a5`). `Direction`은 `AnimGraphRuntime` 모듈 없이 `UnrotateVector(...).Rotation().Yaw`로 직접 계산 (Build.cs 변경 안 함). 참조 캐싱은 `CacheOwnerReferences()`로 분리. `Source/BossRush/Player/HBPlayerAnimInstance.h/.cpp`. `NativeUpdateAnimation`에서 캐릭터와 이동 컴포넌트를 읽어 아래 값을 채운다. 애님 그래프는 이 값만 읽는다.
 
   | 값 | 출처 |
   |---|---|
@@ -112,12 +112,14 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
   - 다른 사람 캐릭터에서는 `GetBaseAimRotation()`이 엔진이 복제하는 `RemoteViewPitch`를 쓴다. 따로 복제하지 않는다.
   - `Build.cs`에 `AnimGraphRuntime`이 없으면 `CalculateDirection` 때문에 추가가 필요할 수 있다. `BossRush.Build.cs`는 Core 담당이라 필요하면 요청한다.
-- [ ] **D-2. `ABP_HBPlayer`.** `UHBPlayerAnimInstance`를 부모로 `Content/Player/Animations/ABP_HBPlayer`를 만들고, `BP_HBPlayerCharacter`의 Anim Class를 바꾼다.
-- [ ] **D-3. 이동 블렌드 스페이스.**
+- [x] **D-2. `ABP_HBPlayer`.** 12/22 완료 (`ebf33de`). AnimGraph는 임시로 `MM_Rifle_Idle_Hipfire` 하나. 2인 PIE에서 `DisplayAll HBPlayerAnimInstance <변수>`로 값 확인 (서버에서 본 클라이언트 캐릭터는 `AimYaw`가 바뀌고, 다른 클라이언트에서는 0). `UHBPlayerAnimInstance`를 부모로 `Content/Player/Animations/ABP_HBPlayer`를 만들고, `BP_HBPlayerCharacter`의 Anim Class를 바꾼다.
+- [x] **D-3. 이동 블렌드 스페이스.** 12/22 완료 (`9918c13`).
   - `BS_Player_Rifle_Jog`: 평상시. 몸이 이동 방향을 보므로 `GroundSpeed`(0 ~ 450) 1축.
   - `BS_Player_Rifle_Strafe`: 조준 중. `Direction`(-180 ~ 180) × `GroundSpeed`(0 ~ 270) 2축. 4방향(앞·뒤·좌·우) 샘플을 넣고 대각선은 블렌드로 만든다.
   - 스테이트 머신: `Locomotion`(평상시 ↔ 조준은 `bIsAiming`으로 블렌드) → `Jump`(시작, 공중, 착지).
   - 2주차 D-4에서 적어 둔 "옆·뒤로 걸을 때 발 미끄러짐"이 여기서 없어져야 한다.
+  - 12/22 구성: `Locomotion` 안에 `Ground`(Blend Poses by bool, 0.2초), `JumpStart`, `FallLoop`, `Land`. Strafe는 Direction 축 Wrap Input, Idle_ADS를 속도 0 줄 다섯 칸 모두에, Walk_Bwd를 ±180 양쪽에.
+  - **알려진 문제: 착지 동작이 늦어 보인다.** Lyra `MM_Rifle_Jump_Fall_Land`는 땅에 닿기 전부터 재생하도록(Distance Matching) 만든 동작이라, 땅에 닿은 순간 시작하면 앞부분의 공중 자세가 지나간 뒤에 무릎이 굽는다. v0.1에서는 그대로 둔다. 다듬을 때 방법: (1) `Land` 시퀀스 플레이어 Start Position·Play Rate, (2) Lyra처럼 착지를 짧게 쓰고 `RecoveryAdditive`를 얹기, (3) Distance Matching (Animation Locomotion Library 플러그인, `.uproject` 변경이라 Core PR).
 - [ ] **D-4. 발 미끄러짐 조정.** 블렌드 스페이스 샘플 속도를 실제 이동 속도(450, 270)에 맞춘다. 맞지 않으면 애니메이션 재생 속도를 조정한다.
 
 ### E. 에임 오프셋 (상하 조준 각도)
@@ -136,14 +138,16 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
 ### G. 무기 소켓
 
-- [ ] **G-1. 소켓 이름을 Combat과 맞춘다.** 안: `WeaponSocket_R` (`hand_r`에 붙임).
+- [x] **G-1. 소켓 이름을 Combat과 맞춘다.** 안: `WeaponSocket_R` (`hand_r`에 붙임). 12/22 Combat 동의, 공통 이름으로 `WeaponSocket_R`을 쓴다.
 - [ ] **G-2. 소켓 추가.** 스켈레톤(`SK_Mannequin`)은 공용 `Characters/Mannequins/` 폴더에 있다. 스켈레톤 대신 `SKM_Manny` 메시에 소켓을 다는 방법도 있다. 어느 쪽에 둘지 Core에 묻고 정한다.
 - [ ] **G-3. 위치 맞추기.** `BP_Weapon_AR`을 소켓 미리보기(Add Preview Asset)로 붙여 조준 자세에서 총구가 화면 중앙을 향하는지 본다. 무기마다 손잡이 위치가 다르면 Combat에 무기별 오프셋을 요청한다.
 - [ ] **G-4. 캐릭터가 소켓 이름을 알려 주는 함수.** Combat이 이름을 하드코딩하지 않게 `GetWeaponAttachSocketName()`을 둘지, 데이터 에셋에 둘지 Combat과 정한다. 인터페이스에 추가하려면 Core 허락이 필요하다.
+  - 12/22 Combat 답: 지금은 공통 이름으로 충분하다. 캐릭터마다 소켓 이름이 달라질 수 있으면 캐릭터가 이름을 알려 주는 방식도 고려하자고 함. v0.1에서는 미룬다.
 
 ### H. 반동 (안건 6이 정해진 뒤)
 
-- [ ] **H-1. 안건 6 확정.** Combat이 한 발마다 반동량을 계산해 넘기고, Player가 시점에 더하고 회복한다는 안. `VerticalRecoil`의 단위(도?)도 같이 확인한다.
+- [x] **H-1. 안건 6 확정.** Combat이 한 발마다 반동량을 계산해 넘기고, Player가 시점에 더하고 회복한다는 안. `VerticalRecoil`의 단위(도?)도 같이 확인한다.
+  - 12/22 Combat 답: 역할 분담 동의. `VerticalRecoil` 도/발, `HorizontalRecoilRange` ±도, `RecoilRecoverySpeed`는 `FInterpTo` InterpSpeed. `AddRecoil` 규격은 기존 구현과 겹치는지 확인 뒤 확정.
 - [ ] **H-2. `IHBAimProvider::AddRecoil(float Pitch, float Yaw, float RecoverySpeed)`.** `Interfaces/` 파일이라 Core 허락을 받고 추가한다.
 - [ ] **H-3. 시점 적용과 회복.** 본인 클라이언트에서만 실행한다. 받은 반동을 `AddControllerPitchInput`/`AddControllerYawInput`으로 바로 더하지 말고 목표량으로 쌓아 두고 Tick에서 나눠 적용한 뒤, `RecoverySpeed`로 되돌린다. 플레이어가 마우스로 직접 누른 만큼은 회복량에서 뺀다.
 - [ ] **H-4. 카메라 Tick과 합친다.** 2주차 C-2의 카메라 보간 Tick 안에서 같이 처리한다. 코드가 커지면 이때 `UHBPlayerCameraComponent`로 나눈다.

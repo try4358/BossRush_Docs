@@ -111,9 +111,9 @@ const bool bAimHit = World->LineTraceSingleByChannel(AimHit, AimTraceStart, AimT
 | Core | 1 | | |
 | Core | 2 | | |
 | Core | 3 | | |
-| Combat | 1 | | |
-| Combat | 2 | | |
-| Combat | 3 | | |
+| Combat | 1 | 단위: VerticalRecoil 도/발, HorizontalRecoilRange ±도, RecoilRecoverySpeed는 FInterpTo InterpSpeed(8.0). 역할 분담 동의 (Combat 계산·전달, Player 시점 반영·복귀). AddRecoil 규격은 기존 구현과 겹치는지 확인 뒤 확정 | 2026-12-22 |
+| Combat | 2 | WeaponSocket_R 공통 이름 동의. 캐릭터별로 달라질 수 있으면 캐릭터가 이름을 알려 주는 방식도 고려 | 2026-12-22 |
+| Combat | 3 | Types/ 공용 상수 동의. Player PR이 Develop에 병합되면 Combat 쪽 변경도 확인하겠다고 함 | 2026-12-22 |
 | Combat | 4 | | |
 | Combat | 5 | | |
 | Combat | 6 | | |

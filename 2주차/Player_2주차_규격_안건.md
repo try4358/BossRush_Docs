@@ -160,10 +160,10 @@ AHBCharacterBase(const FObjectInitializer& ObjectInitializer = FObjectInitialize
 
 **물어볼 것**
 
-- [ ] Combat: 이렇게 나눠도 되나?
-- [ ] Combat: `VerticalRecoil` 1.2의 단위는 도(°)인가? 명세에 단위가 없다.
+- [x] Combat: 이렇게 나눠도 되나?
+- [x] Combat: `VerticalRecoil` 1.2의 단위는 도(°)인가? 명세에 단위가 없다.
 
-**결정:**
+**결정:** 제안대로 나눈다. Combat은 무기별 반동 설정을 관리하고 한 발마다 시점 변화량을 넘긴다. Player는 카메라 시점 반영과 복귀를 맡는다 (2026-12-22, Combat 답). 단위: `VerticalRecoil`은 한 발당 위로 올라가는 각도(도), `HorizontalRecoilRange`는 좌우 랜덤 범위(±도), `RecoilRecoverySpeed`는 `FInterpTo`의 InterpSpeed (8.0). `AddRecoil` 규격은 기존 구현과 겹치는지 확인한 뒤 확정한다 (미정).
 
 ### 안건 7. 상호작용 대상 찾기와 홀드 (4주차)
 

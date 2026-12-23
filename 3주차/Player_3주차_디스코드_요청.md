@@ -87,7 +87,7 @@ HBWeaponComponent.cpp는 28줄을 지우고, 233·285·308·411줄의 WeaponTrac
 **4. HBWeaponComponent.cpp:233 카메라 트레이스 시작점**
 233줄은 카메라 위치(ViewLocation)부터 조준점 트레이스를 합니다. 그런데 숄더뷰라 카메라가 캐릭터 뒤에 있어서, 캐릭터 바로 뒤의 낮은 엄폐물이나 뒤에 선 팀원을 먼저 맞힐 수 있습니다.
 그러면 조준점이 캐릭터 뒤쪽에 잡히고, 293줄 "조준점이 총구 뒤" 검사에 걸려 발사가 막힙니다.
-Player GetAimPoint()는 이걸 피하려고 시작점을 캐릭터 위치까지 앞으로 당깁니다 (HBPlayerCharacter.cpp:271-272). 233줄도 같은 방식이면 어떨까요?
+Player GetAimPoint()는 이걸 피하려고 시작점을 캐릭터 위치까지 앞으로 당깁니다 (HBPlayerCharacter.cpp:266-267). 233줄도 같은 방식이면 어떨까요?
 ```cpp
 const double DistanceToOwner = FMath::Max(0.0, FVector::DotProduct(Owner->GetActorLocation() - ViewLocation, ViewDirection));
 const FVector AimTraceStart = ViewLocation + ViewDirection * DistanceToOwner;
@@ -95,9 +95,21 @@ const bool bAimHit = World->LineTraceSingleByChannel(AimHit, AimTraceStart, AimT
 ```
 
 **5. 사격 동작 (FireMontage)**
-사격할 때 캐릭터 상체 동작은 Player가 재생하겠습니다. 그러려면 "한 발 쐈다"는 걸 다른 사람 화면에서도 알아야 하는데, 지금은 서버에서만 판정합니다.
-→ 발사할 때 모든 머신에서 불리는 이벤트(예: OnWeaponFired)를 넣어 주실 수 있을까요? 총구 화염·사운드도 같은 이벤트에서 쓸 수 있을 것 같습니다.
-→ FireMontage 에셋은 Player가 만들어 DA_Weapon_AR에 넣어도 될까요? (데이터 에셋은 Combat 담당이라 여쭤봅니다)
+사격할 때 캐릭터 상체 동작은 Player가 재생하겠습니다. 그런데 발사 판정이 서버에만 있어서, 다른 사람 화면에서는 쐈는지 알 수 없습니다. 그래서 이렇게 제안드립니다.
+- Combat: 서버가 발사를 확정한 곳(219줄 NextAllowedFireTime 갱신 바로 뒤)에서 Multicast 호출. 빗나가도 동작은 나와야 해서 명중 판정보다 앞입니다.
+- Player: IHBAimProvider에 HandleWeaponFired(UAnimMontage*)를 추가하고, 캐릭터에서 몽타주를 재생
+```cpp
+UFUNCTION(NetMulticast, Unreliable)
+void MulticastWeaponFired();
+// _Implementation: EquippedWeapon, WeaponDataAsset 유효성 확인 뒤
+if (IHBAimProvider* Provider = Cast<IHBAimProvider>(GetOwner()))
+{
+	Provider->HandleWeaponFired(EquippedWeapon->WeaponDataAsset->FireMontage);
+}
+```
+연사라 Unreliable이면 충분해 보입니다. 가끔 빠져도 동작만 한 번 안 나오고 피해 판정에는 영향이 없습니다. 총구 화염·사운드도 여기서 재생하실 수 있습니다.
+→ 이 방식 괜찮으실까요? 괜찮으시면 인터페이스 함수는 제가 PR로 올리겠습니다.
+→ FireMontage 에셋은 Player가 만들어 DA_Weapon_AR에 넣어도 될까요?
 
 **6. 재장전하면 조준 해제**
 재장전을 시작하면 조준을 풀기로 했습니다. 재장전 키를 누르면 Player가 조준을 풀고, 재장전 중에는 조준 키를 눌러도 막으려고 합니다. 이를 위해 IHBWeaponHandler의 IsReloading()이 필요합니다.

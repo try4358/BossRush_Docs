@@ -120,7 +120,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
   - 2주차 D-4에서 적어 둔 "옆·뒤로 걸을 때 발 미끄러짐"이 여기서 없어져야 한다.
   - 12/22 구성: `Locomotion` 안에 `Ground`(Blend Poses by bool, 0.2초), `JumpStart`, `FallLoop`, `Land`. Strafe는 Direction 축 Wrap Input, Idle_ADS를 속도 0 줄 다섯 칸 모두에, Walk_Bwd를 ±180 양쪽에.
   - **알려진 문제: 착지 동작이 늦어 보인다.** Lyra `MM_Rifle_Jump_Fall_Land`는 땅에 닿기 전부터 재생하도록(Distance Matching) 만든 동작이라, 땅에 닿은 순간 시작하면 앞부분의 공중 자세가 지나간 뒤에 무릎이 굽는다. v0.1에서는 그대로 둔다. 다듬을 때 방법: (1) `Land` 시퀀스 플레이어 Start Position·Play Rate, (2) Lyra처럼 착지를 짧게 쓰고 `RecoveryAdditive`를 얹기, (3) Distance Matching (Animation Locomotion Library 플러그인, `.uproject` 변경이라 Core PR).
-- [ ] **D-4. 발 미끄러짐 조정.** 블렌드 스페이스 샘플 속도를 실제 이동 속도(450, 270)에 맞춘다. 맞지 않으면 애니메이션 재생 속도를 조정한다.
+- [x] **D-4. 발 미끄러짐 조정.** 12/23 완료 (`0802190`). 재생 속도를 Jog 0.75, Walk 0.9로 조정. 블렌드 스페이스 샘플 속도를 실제 이동 속도(450, 270)에 맞춘다. 맞지 않으면 애니메이션 재생 속도를 조정한다.
 
 ### E. 에임 오프셋 (상하 조준 각도)
 

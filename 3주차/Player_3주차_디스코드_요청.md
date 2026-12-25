@@ -4,7 +4,7 @@
 
 디스코드 메시지는 2000자 제한이 있어 Core 1개, Combat 2개로 나눴다. 각 블록 안의 내용을 그대로 복사해 보낸다.
 
-보낸 날: Combat 1 ~ 3 (메시지 1)은 12/22에 보냈다. Combat 4 ~ 6 (메시지 2)은 12/23 (수)에 보낸다.
+보낸 날: Combat 1 ~ 3 (메시지 1)은 12/22에 보냈다. Combat 4 ~ 6 (메시지 2)은 12/23에 보내기로 했으나, 12/25에 5번만 따로 보냈다. 4번은 아직 보내지 않았다 (PR #13에서도 카메라 트레이스 시작점은 그대로다).
 
 Core 메시지는 보내지 않는다 (12/22 결정). Core 파일은 Player가 직접 고쳐 PR을 올리고 Core 리뷰를 받으면 된다. Core 1 ~ 3은 해당 작업의 PR 설명에 적는다 (다운 동작: 4주차, 소켓: G-2, `Types/` 상수: Combat 3번 답이 온 뒤).
 
@@ -127,5 +127,5 @@ if (IHBAimProvider* Provider = Cast<IHBAimProvider>(GetOwner()))
 | Combat | 2 | WeaponSocket_R 공통 이름 동의. 캐릭터별로 달라질 수 있으면 캐릭터가 이름을 알려 주는 방식도 고려 | 2026-12-22 |
 | Combat | 3 | Types/ 공용 상수 동의. Player PR이 Develop에 병합되면 Combat 쪽 변경도 확인하겠다고 함 | 2026-12-22 |
 | Combat | 4 | | |
-| Combat | 5 | | |
-| Combat | 6 | | |
+| Combat | 5 | PR #13에 반영. 한 발마다 모든 화면에서 `HBWeaponComponent::OnWeaponFired`가 불린다 (`HandleWeaponFired` 대신). 여기에 사격 몽타주를 연결한다. `AddRecoil(Pitch, Yaw, RecoverySpeed)` 규격 확정. 무기는 Combat이 `WeaponSocket_R`에 붙인다 | 2026-12-25 |
+| Combat | 6 | 질문을 보내기 전에 PR #12(인터페이스, `State.Player.Reloading` 태그, 머지됨)와 PR #13(구현, 리뷰 대기)이 올라왔다. `Reload()`는 아직 빈 함수. `ReloadMontage`를 누가 재생할지는 미정 | |

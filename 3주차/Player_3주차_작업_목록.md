@@ -124,33 +124,40 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 
 ### E. 에임 오프셋 (상하 조준 각도)
 
-- [ ] **E-1. `AO_Player_Rifle`.** `AimPitch`(-90 ~ 90) × `AimYaw`(-90 ~ 90). C-1의 조준 포즈 9개를 넣는다. 포즈는 Additive(Mesh Space)로 설정한다.
-- [ ] **E-2. 애님 그래프에 연결.** Locomotion 결과 위에 에임 오프셋을 얹는다. 평상시에도 위아래를 볼 때 상체가 따라가게 할지, 조준 중에만 할지는 해 보고 정한다 (기본안: 둘 다 적용, 평상시는 Yaw를 0으로).
-- [ ] **E-3. 다른 사람 화면 확인.** 상대가 위아래를 볼 때 상체가 따라 움직인다. `RemoteViewPitch`는 압축돼 복제되므로 약간 끊겨 보이면 AnimInstance에서 보간한다.
+- [x] **E-1. `AO_Player_Rifle`.** 12/25 완료 (`9d182bc`). `AimPitch`(-90 ~ 90) × `AimYaw`(-90 ~ 90). C-1의 조준 포즈 9개를 넣는다. 포즈는 Additive(Mesh Space)로 설정한다.
+- [x] **E-2. 애님 그래프에 연결.** 12/25 완료 (`9d182bc`). Locomotion 결과 위에 에임 오프셋을 얹는다. 평상시에도 위아래를 볼 때 상체가 따라가게 할지, 조준 중에만 할지는 해 보고 정한다 (기본안: 둘 다 적용, 평상시는 Yaw를 0으로).
+- [x] **E-3. 다른 사람 화면 확인.** 12/25 완료. 상대가 위아래를 볼 때 상체가 따라 움직인다. `RemoteViewPitch`는 압축돼 복제되므로 약간 끊겨 보이면 AnimInstance에서 보간한다.
 
 ### F. 사격 자세
 
-- [ ] **F-1. 사격 중 몸 방향.** 조준하지 않고 쏴도(허리 사격) 몸이 카메라 방향을 보게 한다. 2주차 D-4의 조준 중 회전 설정을 "조준 중이거나 사격 중"으로 넓힌다. 사격을 멈추고 잠시 뒤 원래대로 돌린다.
+- [x] **F-1. 사격 중 몸 방향.** 12/25 완료 (`cc799cf`, `6fea805`). 조준하지 않고 쏴도(허리 사격) 몸이 카메라 방향을 보게 한다. 2주차 D-4의 조준 중 회전 설정을 "조준 중이거나 사격 중"으로 넓힌다. 사격을 멈추고 잠시 뒤 원래대로 돌린다.
   - 사격 입력이 Combat까지 가는 것(2주차 F-3)은 `IHBWeaponHandler`가 필요하다. 그전에는 `IA_Fire` 입력만 받아 몸 방향만 바꿔 둔다.
   - 서버와 본인 클라이언트에서 똑같이 적용해야 위치 보정이 생기지 않는다. 사격 중 상태도 조준처럼 이동 플래그(`FLAG_Custom_1` 후보)로 실을지 정한다. 4주차 질주가 `FLAG_Custom_1`을 쓰기로 했으니 번호를 다시 정한다.
+  - 12/25 코드 작성, 빌드·PIE 확인 (`cc799cf`): 이동 플래그는 `FLAG_Custom_2`. 상태 태그 `State.Player.FireStance`(사격 자세, `Types/` 파일이라 Core 리뷰 필요). 키를 뗀 뒤 `FireStanceHoldTime` 0.5초 유지.
+  - 12/25 4방향 Jog (`6fea805`): Lyra `MM_Rifle_Jog_Bwd/Left/Right`를 리타겟하고 `BS_Player_Rifle_JogStrafe` 추가. `Ground` 안에 `FireLocomotion`(Idle, Move)을 두고, Move의 Start Position을 방향별로 준다 (WA 0.14, SD 0.98, 그 외 앞쪽 0.2, 나머지 0.05).
+  - **알려진 문제: 사격 자세로 WA·SD 출발할 때 딛고 있는 발이 조금 끌려간다.** 서 있을 때와 뛸 때의 발 위치가 달라서다. v0.1에서는 그대로 둔다. 다듬을 때 방법: (1) Lyra 출발 동작 `MM_Rifle_Jog_*_Start` 추가, (2) 발 IK로 고정. 착지 동작(D-3)과 같이 한다.
 - [ ] **F-2. 사격 동작.** 사격할 때 C-1의 Additive 사격 애니메이션을 상체에 재생한다 (Layered Blend per Bone, `spine_01` 위). `MM_Rifle_Fire`는 Mesh Space Additive라 `Apply Mesh Space Additive` 노드로 얹는다. 몽타주를 누가 재생할지(무기 발사 이벤트를 Player가 받나, Combat이 부르나)는 Combat과 맞춘다.
+  - 12/25 Combat 답: PR #13(리뷰 대기)에서 한 발마다 모든 화면에서 `HBWeaponComponent::OnWeaponFired`를 부른다. Player ↔ Combat 직접 include 금지(안건 2)에 맞게 `BP_HBPlayerCharacter`에서 연결해 몽타주를 재생한다. `HBWeaponComponent`를 캐릭터에 추가하는 것도 Player가 한다 (#13 머지 뒤).
+  - 남은 일: `AM_Player_Rifle_Fire`(슬롯 `FireAdditive`, 그룹 `FireGroup`), `AM_Player_Rifle_Reload`(슬롯 `UpperBody`, 그룹 `DefaultGroup`)를 만들고 `ABP_HBPlayer`에 연결. 그룹이 같으면 서로 끊으므로 나눈다.
 - [ ] **F-3. 2주차 F-3 (사격·재장전 입력 전달).** `IHBWeaponHandler`가 이번 주에 추가되면 한다.
+  - 12/25: PR #12(인터페이스, `State.Player.Reloading` 태그) 머지됨. 구현은 PR #13(리뷰 대기)이고 `Reload()`는 아직 빈 함수다.
+  - 할 일: 누를 때 `StartFire()`, 뗄 때와 취소될 때 `StopFire()`, R키는 `Reload()`만 부른다. `IsReloading()`은 재장전 태그를 읽고, 조준은 **태그가 켜질 때** 푼다 (탄창이 가득 차 재장전이 시작되지 않으면 조준 유지).
 
 ### G. 무기 소켓
 
 - [x] **G-1. 소켓 이름을 Combat과 맞춘다.** 안: `WeaponSocket_R` (`hand_r`에 붙임). 12/22 Combat 동의, 공통 이름으로 `WeaponSocket_R`을 쓴다.
-- [ ] **G-2. 소켓 추가.** 스켈레톤(`SK_Mannequin`)은 공용 `Characters/Mannequins/` 폴더에 있다. 스켈레톤 대신 `SKM_Manny` 메시에 소켓을 다는 방법도 있다. 어느 쪽에 둘지 Core에 묻고 정한다.
-- [ ] **G-3. 위치 맞추기.** `BP_Weapon_AR`을 소켓 미리보기(Add Preview Asset)로 붙여 조준 자세에서 총구가 화면 중앙을 향하는지 본다. 무기마다 손잡이 위치가 다르면 Combat에 무기별 오프셋을 요청한다.
+- [x] **G-2. 소켓 추가.** 12/25 `SK_Mannequin`의 `hand_r`에 추가, 위치는 기본값 (PR #14 리뷰 대기). 스켈레톤(`SK_Mannequin`)은 공용 `Characters/Mannequins/` 폴더에 있다. 스켈레톤 대신 `SKM_Manny` 메시에 소켓을 다는 방법도 있다. 어느 쪽에 둘지 Core에 묻고 정한다. → 스켈레톤에 두고 PR #14에서 Core 리뷰를 받는다.
+- [ ] **G-3. 위치 맞추기.** (12/25: 레포에 무기 메시가 없어 메시가 들어온 뒤에 한다.) `BP_Weapon_AR`을 소켓 미리보기(Add Preview Asset)로 붙여 조준 자세에서 총구가 화면 중앙을 향하는지 본다. 무기마다 손잡이 위치가 다르면 Combat에 무기별 오프셋을 요청한다.
 - [ ] **G-4. 캐릭터가 소켓 이름을 알려 주는 함수.** Combat이 이름을 하드코딩하지 않게 `GetWeaponAttachSocketName()`을 둘지, 데이터 에셋에 둘지 Combat과 정한다. 인터페이스에 추가하려면 Core 허락이 필요하다.
   - 12/22 Combat 답: 지금은 공통 이름으로 충분하다. 캐릭터마다 소켓 이름이 달라질 수 있으면 캐릭터가 이름을 알려 주는 방식도 고려하자고 함. v0.1에서는 미룬다.
 
 ### H. 반동 (안건 6이 정해진 뒤)
 
 - [x] **H-1. 안건 6 확정.** Combat이 한 발마다 반동량을 계산해 넘기고, Player가 시점에 더하고 회복한다는 안. `VerticalRecoil`의 단위(도?)도 같이 확인한다.
-  - 12/22 Combat 답: 역할 분담 동의. `VerticalRecoil` 도/발, `HorizontalRecoilRange` ±도, `RecoilRecoverySpeed`는 `FInterpTo` InterpSpeed. `AddRecoil` 규격은 기존 구현과 겹치는지 확인 뒤 확정.
-- [ ] **H-2. `IHBAimProvider::AddRecoil(float Pitch, float Yaw, float RecoverySpeed)`.** `Interfaces/` 파일이라 Core 허락을 받고 추가한다.
-- [ ] **H-3. 시점 적용과 회복.** 본인 클라이언트에서만 실행한다. 받은 반동을 `AddControllerPitchInput`/`AddControllerYawInput`으로 바로 더하지 말고 목표량으로 쌓아 두고 Tick에서 나눠 적용한 뒤, `RecoverySpeed`로 되돌린다. 플레이어가 마우스로 직접 누른 만큼은 회복량에서 뺀다.
-- [ ] **H-4. 카메라 Tick과 합친다.** 2주차 C-2의 카메라 보간 Tick 안에서 같이 처리한다. 코드가 커지면 이때 `UHBPlayerCameraComponent`로 나눈다.
+  - 12/22 Combat 답: 역할 분담 동의. `VerticalRecoil` 도/발, `HorizontalRecoilRange` ±도, `RecoilRecoverySpeed`는 `FInterpTo` InterpSpeed. `AddRecoil` 규격은 기존 구현과 겹치는지 확인 뒤 확정. → 12/25 `AddRecoil(Pitch, Yaw, RecoverySpeed)`로 확정. Pitch는 +가 위, Yaw는 +가 오른쪽.
+- [x] **H-2. (12/25, PR #14 리뷰 대기) `IHBAimProvider::AddRecoil(float Pitch, float Yaw, float RecoverySpeed)`.** `Interfaces/` 파일이라 Core 허락을 받고 추가한다.
+- [ ] **H-3. 시점 적용과 회복.** 12/25 코드 작성, 빌드 확인 (PR #14). PIE에서 `hb.Player.AddRecoil`로 시점이 움직이는 것 확인. 남은 확인: 클라이언트 창, 마우스로 누를 때의 회복, 실제 연사 (Combat이 `AddRecoil`을 연결한 뒤). 본인 클라이언트에서만 실행한다. 받은 반동을 `AddControllerPitchInput`/`AddControllerYawInput`으로 바로 더하지 말고 목표량으로 쌓아 두고 Tick에서 나눠 적용한 뒤, `RecoverySpeed`로 되돌린다. 플레이어가 마우스로 직접 누른 만큼은 회복량에서 뺀다.
+- [x] **H-4. 카메라 Tick과 합친다.** 12/25 `Tick`에서 `UpdateCamera` 다음에 `UpdateRecoil`을 부른다 (PR #14). 2주차 C-2의 카메라 보간 Tick 안에서 같이 처리한다. 코드가 커지면 이때 `UHBPlayerCameraComponent`로 나눈다.
 
 안건 6이 이번 주에 정해지지 않으면 H는 다음 주로 넘긴다.
 
@@ -159,9 +166,9 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 PIE: Net Mode = Play As Listen Server, Number of Players = 2. 맵은 `L_Test_Player`, 무기 확인은 `L_Test_Combat`.
 
 - [ ] **I-1.** 상대 화면에서 내 캐릭터가 평상시엔 이동 방향으로 뛰고, 조준 중엔 4방향(대각선은 블렌드)으로 걷는다. 발이 미끄러지지 않는다.
-- [ ] **I-2.** 상대 화면에서 내가 위아래를 보면 상체가 따라간다 (에임 오프셋).
+- [x] **I-2.** (12/25, E-3) 상대 화면에서 내가 위아래를 보면 상체가 따라간다 (에임 오프셋).
 - [ ] **I-3.** 점프 시작, 공중, 착지가 양쪽 화면에서 자연스럽다.
-- [ ] **I-4.** (F를 했다면) 허리 사격 때 몸이 카메라 방향으로 돌고, 상대 화면에서도 같다.
+- [x] **I-4.** (12/25, F-1) (F를 했다면) 허리 사격 때 몸이 카메라 방향으로 돌고, 상대 화면에서도 같다.
 - [ ] **I-5.** (A-1을 했다면) `NetEmulation.PktLag 100`에서 조준 이동 속도 270, 위치 튐 없음.
 - [ ] **I-6.** (G를 했다면) 무기가 손에 붙어 있고 조준 자세에서 총구가 화면 중앙 쪽을 향한다.
 

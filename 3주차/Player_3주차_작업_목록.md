@@ -136,16 +136,18 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
   - 12/25 코드 작성, 빌드·PIE 확인 (`cc799cf`): 이동 플래그는 `FLAG_Custom_2`. 상태 태그 `State.Player.FireStance`(사격 자세, `Types/` 파일이라 Core 리뷰 필요). 키를 뗀 뒤 `FireStanceHoldTime` 0.5초 유지.
   - 12/25 4방향 Jog (`6fea805`): Lyra `MM_Rifle_Jog_Bwd/Left/Right`를 리타겟하고 `BS_Player_Rifle_JogStrafe` 추가. `Ground` 안에 `FireLocomotion`(Idle, Move)을 두고, Move의 Start Position을 방향별로 준다 (WA 0.14, SD 0.98, 그 외 앞쪽 0.2, 나머지 0.05).
   - **알려진 문제: 사격 자세로 WA·SD 출발할 때 딛고 있는 발이 조금 끌려간다.** 서 있을 때와 뛸 때의 발 위치가 달라서다. v0.1에서는 그대로 둔다. 다듬을 때 방법: (1) Lyra 출발 동작 `MM_Rifle_Jog_*_Start` 추가, (2) 발 IK로 고정. 착지 동작(D-3)과 같이 한다.
-- [ ] **F-2. 사격 동작.** 사격할 때 C-1의 Additive 사격 애니메이션을 상체에 재생한다 (Layered Blend per Bone, `spine_01` 위). `MM_Rifle_Fire`는 Mesh Space Additive라 `Apply Mesh Space Additive` 노드로 얹는다. 몽타주를 누가 재생할지(무기 발사 이벤트를 Player가 받나, Combat이 부르나)는 Combat과 맞춘다.
+- [x] **F-2. 사격 동작.** 12/28 완료 (`feature/Player/weapon`). 사격할 때 C-1의 Additive 사격 애니메이션을 상체에 재생한다 (Layered Blend per Bone, `spine_01` 위). `MM_Rifle_Fire`는 Mesh Space Additive라 `Apply Mesh Space Additive` 노드로 얹는다. 몽타주를 누가 재생할지(무기 발사 이벤트를 Player가 받나, Combat이 부르나)는 Combat과 맞춘다.
   - 12/25 Combat 답: PR #13(리뷰 대기)에서 한 발마다 모든 화면에서 `HBWeaponComponent::OnWeaponFired`를 부른다. Player ↔ Combat 직접 include 금지(안건 2)에 맞게 `BP_HBPlayerCharacter`에서 연결해 몽타주를 재생한다. `HBWeaponComponent`를 캐릭터에 추가하는 것도 Player가 한다 (#13 머지 뒤).
   - 12/25: 몽타주 2개와 슬롯 연결 완료 (`645a6ac`). 임시 키로 재생 확인. 사격은 슬롯 `FireAdditive`(그룹 `FireGroup`), 재장전은 `UpperBody`(그룹 `DefaultGroup`). 그룹이 같으면 서로 끊으므로 나눴다.
   - 남은 일 (#13 머지 뒤): `BP_HBPlayerCharacter`에 `HBWeaponComponent` 추가, `OnWeaponFired`에서 `AM_Player_Rifle_Fire` 재생.
+  - 12/28: `BP_HBPlayerCharacter`에 `HBWeapon` 컴포넌트를 추가하고, 서버 `BeginPlay`에서 `BP_Weapon_AR`을 만들어 장착한다 (임시 시작 무기). 2인 PIE에서 양쪽 창 모두 사격 동작 확인. 순서는 `Player_3주차_무기_연결_에디터_작업.md`.
 - [x] **F-3. 2주차 F-3 (사격·재장전 입력 전달).** 12/25 Player 쪽 코드 완료 (`2438c23`, `fca3218`). 실제 무기 확인은 #13 머지 뒤.
   - 12/25: PR #12(인터페이스, `State.Player.Reloading` 태그) 머지됨. 구현은 PR #13(리뷰 대기)이고 `Reload()`는 아직 빈 함수다.
   - 구현: 누를 때 `StartFire()`, 뗄 때와 취소될 때 `StopFire()`, R키는 `Reload()`만 부른다. `IsReloading()`은 재장전 태그를 읽고, 조준은 **태그가 켜질 때** 푼다 (탄창이 가득 차 재장전이 시작되지 않으면 조준 유지).
   - 재장전 몽타주는 Player가 태그를 보고 각 화면에서 재생한다 (`BP_HBPlayerCharacter`의 `ReloadMontage`).
   - 확인: `hb.Player.SetReloading`(호스트 창 전용)으로 조준이 풀리는 것 확인. 콘솔을 열면 우클릭이 풀리므로 `SetBind O "hb.Player.SetReloading 1"`처럼 키에 묶어서 쓴다.
   - 남은 확인 (Combat 연결 뒤): 실제 발사, **클라이언트가 조준 중 R키를 눌렀을 때 조준 해제**.
+  - 12/28 확인 완료: 호스트·클라이언트 모두 연사(초당 약 10발)와 재장전(2.2초), 클라이언트가 조준 중 R키를 눌렀을 때 조준 해제.
 
 ### G. 무기 소켓
 
@@ -160,7 +162,7 @@ C, D, E만으로 이번 주 목표(사격 자세·애니메이션)의 핵심은 
 - [x] **H-1. 안건 6 확정.** Combat이 한 발마다 반동량을 계산해 넘기고, Player가 시점에 더하고 회복한다는 안. `VerticalRecoil`의 단위(도?)도 같이 확인한다.
   - 12/22 Combat 답: 역할 분담 동의. `VerticalRecoil` 도/발, `HorizontalRecoilRange` ±도, `RecoilRecoverySpeed`는 `FInterpTo` InterpSpeed. `AddRecoil` 규격은 기존 구현과 겹치는지 확인 뒤 확정. → 12/25 `AddRecoil(Pitch, Yaw, RecoverySpeed)`로 확정. Pitch는 +가 위, Yaw는 +가 오른쪽.
 - [x] **H-2. (12/25, PR #14 리뷰 대기) `IHBAimProvider::AddRecoil(float Pitch, float Yaw, float RecoverySpeed)`.** `Interfaces/` 파일이라 Core 허락을 받고 추가한다.
-- [x] **H-3. 시점 적용과 회복.** 12/25 코드 작성, 빌드 확인 (PR #14). PIE에서 `hb.Player.AddRecoil`로 호스트·클라이언트 창, 마우스로 누를 때의 회복까지 확인. 남은 확인: 실제 연사 (Combat이 `AddRecoil`을 연결한 뒤). 본인 클라이언트에서만 실행한다. 받은 반동을 `AddControllerPitchInput`/`AddControllerYawInput`으로 바로 더하지 말고 목표량으로 쌓아 두고 Tick에서 나눠 적용한 뒤, `RecoverySpeed`로 되돌린다. 플레이어가 마우스로 직접 누른 만큼은 회복량에서 뺀다.
+- [x] **H-3. 시점 적용과 회복.** 12/25 코드 작성, 빌드 확인 (PR #14). PIE에서 `hb.Player.AddRecoil`로 호스트·클라이언트 창, 마우스로 누를 때의 회복까지 확인. 남은 확인: 실제 연사 (Combat이 `AddRecoil`을 연결한 뒤). → 12/28 실제 연사에서 쏜 사람 화면만 반동이 적용되고 돌아오는 것 확인. 본인 클라이언트에서만 실행한다. 받은 반동을 `AddControllerPitchInput`/`AddControllerYawInput`으로 바로 더하지 말고 목표량으로 쌓아 두고 Tick에서 나눠 적용한 뒤, `RecoverySpeed`로 되돌린다. 플레이어가 마우스로 직접 누른 만큼은 회복량에서 뺀다.
 - [x] **H-4. 카메라 Tick과 합친다.** 12/25 `Tick`에서 `UpdateCamera` 다음에 `UpdateRecoil`을 부른다 (PR #14). 2주차 C-2의 카메라 보간 Tick 안에서 같이 처리한다. 코드가 커지면 이때 `UHBPlayerCameraComponent`로 나눈다.
 
 안건 6이 이번 주에 정해지지 않으면 H는 다음 주로 넘긴다.

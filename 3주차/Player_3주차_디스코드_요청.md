@@ -126,6 +126,6 @@ if (IHBAimProvider* Provider = Cast<IHBAimProvider>(GetOwner()))
 | Combat | 1 | 단위: VerticalRecoil 도/발, HorizontalRecoilRange ±도, RecoilRecoverySpeed는 FInterpTo InterpSpeed(8.0). 역할 분담 동의 (Combat 계산·전달, Player 시점 반영·복귀). AddRecoil 규격은 기존 구현과 겹치는지 확인 뒤 확정 | 2026-12-22 |
 | Combat | 2 | WeaponSocket_R 공통 이름 동의. 캐릭터별로 달라질 수 있으면 캐릭터가 이름을 알려 주는 방식도 고려 | 2026-12-22 |
 | Combat | 3 | Types/ 공용 상수 동의. Player PR이 Develop에 병합되면 Combat 쪽 변경도 확인하겠다고 함 | 2026-12-22 |
-| Combat | 4 | | |
+| Combat | 4 | 보내지 않음. 12/28 PIE에서 발사 막힘이 가끔 나왔으나(138발 중 19발 등) 직접 확인한 결과 큰 이슈가 아니라고 판단 | 2026-12-28 |
 | Combat | 5 | PR #13에 반영. 한 발마다 모든 화면에서 `HBWeaponComponent::OnWeaponFired`가 불린다 (`HandleWeaponFired` 대신). 여기에 사격 몽타주를 연결한다. `AddRecoil(Pitch, Yaw, RecoverySpeed)` 규격 확정. 무기는 Combat이 `WeaponSocket_R`에 붙인다 | 2026-12-25 |
 | Combat | 6 | 질문을 보내기 전에 PR #12(인터페이스, `State.Player.Reloading` 태그, 머지됨)와 PR #13(구현, 리뷰 대기)이 올라왔다. `Reload()`는 아직 빈 함수. `ReloadMontage`를 누가 재생할지는 미정 | |

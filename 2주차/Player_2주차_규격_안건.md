@@ -128,7 +128,7 @@ AHBCharacterBase(const FObjectInitializer& ObjectInitializer = FObjectInitialize
 - [ ] Core: 이 연결을 Player가 넣으면 되나? 언제 필요한가?
 - [ ] Core: 다운 중 이동 속도(`DownedCrawlSpeed`)와 입력 차단은 Player가 맡는 것이 맞나?
 
-**결정:**
+**결정:** 체력 0 연결과 다운·소생 판정은 Core가 `AHBCharacterBase`와 `AHBGameMode`에 구현했다. 다운·소생 중 캐릭터 반응(기어가기 속도, 입력 차단, 자세)은 Player가 맡고, `OnLifeStateChanged` 대신 상태 태그(`State.Player.Downed`, `State.Player.Reviving`)를 보고 처리한다 (2026-12-28 정리).
 
 ### 안건 5. 최종 능력치를 캐릭터에 넣는 방식
 
@@ -185,7 +185,9 @@ AHBCharacterBase(const FObjectInitializer& ObjectInitializer = FObjectInitialize
 - [ ] Core: 홀드 중단 함수와 게임 규칙 접근 방법을 추가할 수 있나?
 - [ ] UI: 안내 문구와 소생 진행률에 필요한 값은 무엇인가?
 
-**결정:**
+**결정:** 대상 찾기는 Player가 본인 클라이언트에서 한다. 홀드 중단(`RequestStopInteract`), 소생 대상(`AHBCharacterBase`의 `IHBInteractable`), 시간·거리·피격 취소 판정은 Core가 구현했다 (2026-12-28 정리).
+
+- 아직 열려 있음: 클라이언트가 `MaxInteractDistance`를 읽는 방법 (4주차 C-2), 소생 진행률 (`4주차/Player_4주차_디스코드_요청.md`의 Core 2번, UI 1번).
 
 ### 안건 8. 사망 시 관전 카메라 (5주차 v0.1 판정 전)
 

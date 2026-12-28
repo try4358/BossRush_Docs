@@ -45,18 +45,18 @@
 
 ### A. 준비
 
-- [ ] **A-1. PR #20 머지.** 머지한 뒤 `git fetch origin`, `git switch --no-track -c feature/Player/downed-revive origin/Develop`. 첫 push는 `git push -u origin feature/Player/downed-revive`.
+- [x] **A-1. PR #20 머지.** 12/28 완료. 머지한 뒤 `git fetch origin`, `git switch --no-track -c feature/Player/downed-revive origin/Develop`. 첫 push는 `git push -u origin feature/Player/downed-revive`.
   - `SK_Mannequin`, `DefaultEditor.ini`의 로컬 변경은 필요 없는 것이면 되돌린다.
-- [ ] **A-2. 다운을 테스트할 수 있게 한다.** `BP_HBGameMode_PlayerTest`에 `GameRules = DA_GameRules_Dev`, `RushData = DA_Rush`를 지정한다. `L_Test_Player`에 `BP_TestDamageVolume`을 놓는다.
+- [x] **A-2. 다운을 테스트할 수 있게 한다.** 12/28 완료. `BP_HBGameMode_PlayerTest`에 `GameRules = DA_GameRules_Dev`, `RushData = DA_Rush`를 지정한다. `L_Test_Player`에 `BP_TestDamageVolume`을 놓는다.
   - 다운은 **Boss 단계에서만** 된다. Play한 뒤 호스트 콘솔 `HBStartReady` → 모든 창에서 `HBReady 1` → 카운트다운이 끝나면 Boss 단계다.
   - 혼자 다운되면 전멸로 처리되므로 2인 이상으로 한다.
 - [ ] **A-3. 안건 정리 (3주차 A-2).** 안건 4, 7의 "결정" 칸을 위 표대로 채운다. 안건 5(능력치 반영)는 Loot에 묻고, 안건 8은 Core와 정한다.
 
 ### B. 다운·소생 중 캐릭터 반응 (C++)
 
-- [ ] **B-1. 태그 받기.** `OnStateTagChanged`에 `Downed`, `Reviving`을 추가한다. 재장전처럼 본인 화면도 서버 값을 따른다.
-- [ ] **B-2. 다운 진입 처리.** 조준 해제, 사격 중지(`StopFire`)와 사격 자세 종료, 질주 해제, 점프 중지, 남은 반동 제거.
-- [ ] **B-3. 입력 차단.** 행동별 조건을 `CanAim()`처럼 함수로 모은다.
+- [x] **B-1. 태그 받기.** 12/28 완료. `OnStateTagChanged`에 `Downed`, `Reviving`을 추가한다. 재장전처럼 본인 화면도 서버 값을 따른다.
+- [x] **B-2. 다운 진입 처리.** 12/28 완료. 조준 해제, 사격 중지(`StopFire`)와 사격 자세 종료, 질주 해제, 점프 중지, 남은 반동 제거.
+- [x] **B-3. 입력 차단.** 12/28 완료. 행동별 조건을 `CanAim()`처럼 함수로 모은다.
 
   | 행동 | 다운 | 소생하는 중 |
   |---|---|---|
@@ -69,9 +69,9 @@
   - 서버도 확인한다. 이동 플래그로 들어온 조준·질주·사격 자세는 다운·소생 중이면 `UpdateFromCompressedFlags`에서 끈다. 그러지 않으면 늦게 온 입력이 태그를 다시 켤 수 있다.
   - 소생 중 사격은 입력에서만 막는다. 서버에서도 막으려면 Combat에 `Reviving` 확인을 요청한다.
   - 소생을 시작할 때 이미 재장전 중이면 재장전은 계속되게 둔다.
-- [ ] **B-4. 기어가기 속도.** `UHBPlayerMovementComponent::GetMaxSpeed()`에서 다운이면 `DownedCrawlSpeed`를 돌려준다. 조준·질주 배율보다 먼저 본다.
+- [x] **B-4. 기어가기 속도.** 12/28 완료. `UHBPlayerMovementComponent::GetMaxSpeed()`에서 다운이면 `DownedCrawlSpeed`를 돌려준다. 조준·질주 배율보다 먼저 본다.
   - 다운은 서버가 정하므로 시작하는 순간 클라이언트가 지연만큼 늦게 느려진다. 그때 한 번 생기는 위치 보정은 허용하고, 계속 튀지 않는지만 본다.
-- [ ] **B-5. 소생된 뒤 복구.** 이동 속도, 입력, 몸 방향이 원래대로 돌아온다. 키를 누른 채 소생돼도 조준·질주가 저절로 켜지지 않는다.
+- [x] **B-5. 소생된 뒤 복구.** 12/28 완료. 이동 속도, 입력, 몸 방향이 원래대로 돌아온다. 키를 누른 채 소생돼도 조준·질주가 저절로 켜지지 않는다.
 
 ### C. 상호작용 (소생)
 
@@ -82,6 +82,7 @@
   - **추천:** `AHBGameState`가 게임 규칙 에셋을 복제로 참조한다 (Core 파일이라 PR 리뷰). 서버와 같은 값을 쓰게 된다.
   - PR이 늦으면 임시로 Player 쪽에 300을 두고, 서버가 다시 확인하게 한다.
 - [ ] **C-3. 대상 찾기.** 본인 화면에서만 0.1초마다 거리 안의 액터를 모으고, `IHBInteractable::CanInteract()`로 거른 뒤, 화면 중앙에 가장 가까운 것을 고른다. 벽 너머는 제외한다. 보상 상자(Loot, 이번 주)도 같은 인터페이스라 소생 전용으로 만들지 않는다.
+  - 클라이언트는 `LifeState`를 최대 약 1초 늦게 받는다 (`PlayerState` 기본 복제가 초당 1회). 다운 직후 대상으로 안 잡힐 수 있어 Core에 요청한다 (`Player_4주차_디스코드_요청.md`).
 - [ ] **C-4. UI에 알리기.** 대상이 바뀔 때 `OnInteractTargetChanged`를 방송한다. UI는 `GetInteractionText()`로 안내 문구를 띄운다.
   - 안내에 키를 함께 보여 줄 때는 "E"라고 직접 쓰지 않고, `InteractAction`에 지금 연결된 키를 Enhanced Input에서 읽어 표시한다 (`QueryKeysMappedToAction`). UI에 전달한다.
   - **소생 진행률은 지금 만들 수 없다.** 소생이 끝나는 시간이 서버 타이머에만 있고 복제되지 않는다. Core·UI와 필요한지 먼저 정한다.

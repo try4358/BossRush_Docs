@@ -86,7 +86,7 @@
 - [x] **C-4. UI에 알리기.** 12/29 완료 (자동 실행으로 확인, PIE 확인과 UI 전달은 남음). 대상이 바뀔 때 `OnInteractTargetChanged`를 방송한다. UI는 `GetInteractionText()`로 안내 문구를 띄운다.
   - 안내에 키를 함께 보여 줄 때는 "E"라고 직접 쓰지 않고, `InteractAction`에 지금 연결된 키를 Enhanced Input에서 읽어 표시한다 (`QueryKeysMappedToAction`). UI에 전달한다. → `GetInteractKey()`로 만들었다. 조종을 시작한 직후 한두 프레임은 빈 키가 나오므로, UI는 문구를 띄울 때마다 읽는다.
   - **소생 진행률은 지금 만들 수 없다.** 소생이 끝나는 시간이 서버 타이머에만 있고 복제되지 않는다. Core·UI와 필요한지 먼저 정한다.
-- [ ] **C-5. 임시 명령 정리.** 연결이 끝나면 Core의 `HBInteract`, `HBStopInteract`를 지운다. 주석에 "Player 파트가 연결하면 지운다"고 적혀 있다. Core 파일이라 C-2 PR에 같이 넣는다.
+- [x] **C-5. 임시 명령 정리.** 12/29 완료 (삭제 후 빌드, 자동 실행으로 소생·상자 확인). 연결이 끝나면 Core의 `HBInteract`, `HBStopInteract`를 지운다. 주석에 "Player 파트가 연결하면 지운다"고 적혀 있다. Core 파일이라 C-2 PR에 같이 넣는다.
 
 ### D. 질주
 

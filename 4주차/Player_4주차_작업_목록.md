@@ -75,16 +75,16 @@
 
 ### C. 상호작용 (소생)
 
-- [ ] **C-1. 입력.** `IA_Interact` (Digital bool)를 만들고 `IMC_Default`의 E키, `DA_PlayerInput`의 `InteractAction`에 연결한다. Started에서 `RequestInteract(대상)`, Completed·Canceled에서 `RequestStopInteract()`.
+- [x] **C-1. 입력.** 12/29 완료 (PIE에서 호스트·클라이언트 확인). `IA_Interact` (Digital bool)를 만들고 `IMC_Default`의 E키, `DA_PlayerInput`의 `InteractAction`에 연결한다. Started에서 `RequestInteract(대상)`, Completed·Canceled에서 `RequestStopInteract()`.
   - 키는 `IMC_Default`에서만 정한다. C++은 `InteractAction`만 바인딩하고 `EKeys::E`를 쓰지 않는다. 그러면 키를 바꿀 때 `IMC_Default`만 고치면 된다.
   - 플레이어가 설정 화면에서 키를 바꾸는 기능은 이번 주에 만들지 않는다. 필요해지면 Enhanced Input의 사용자 키 설정(Player Mappable Key)을 쓴다.
-- [ ] **C-2. 거리 값.** 클라이언트가 `MaxInteractDistance`를 읽을 방법을 정한다.
+- [x] **C-2. 거리 값.** 12/29 완료 (추천안대로 `AHBGameState::GetGameRules()` 추가, 클라이언트에서 300 확인. Core 리뷰는 PR에서 받는다). 클라이언트가 `MaxInteractDistance`를 읽을 방법을 정한다.
   - **추천:** `AHBGameState`가 게임 규칙 에셋을 복제로 참조한다 (Core 파일이라 PR 리뷰). 서버와 같은 값을 쓰게 된다.
   - PR이 늦으면 임시로 Player 쪽에 300을 두고, 서버가 다시 확인하게 한다.
-- [ ] **C-3. 대상 찾기.** 본인 화면에서만 0.1초마다 거리 안의 액터를 모으고, `IHBInteractable::CanInteract()`로 거른 뒤, 화면 중앙에 가장 가까운 것을 고른다. 벽 너머는 제외한다. 보상 상자(Loot, 이번 주)도 같은 인터페이스라 소생 전용으로 만들지 않는다.
-  - 클라이언트는 `LifeState`를 최대 약 1초 늦게 받는다 (`PlayerState` 기본 복제가 초당 1회). 다운 직후 대상으로 안 잡힐 수 있어 Core에 요청한다 (`Player_4주차_디스코드_요청.md`).
-- [ ] **C-4. UI에 알리기.** 대상이 바뀔 때 `OnInteractTargetChanged`를 방송한다. UI는 `GetInteractionText()`로 안내 문구를 띄운다.
-  - 안내에 키를 함께 보여 줄 때는 "E"라고 직접 쓰지 않고, `InteractAction`에 지금 연결된 키를 Enhanced Input에서 읽어 표시한다 (`QueryKeysMappedToAction`). UI에 전달한다.
+- [x] **C-3. 대상 찾기.** 12/29 완료 (자동 실행으로 확인, PIE 확인은 남음). 본인 화면에서만 0.1초마다 거리 안의 액터를 모으고, `IHBInteractable::CanInteract()`로 거른 뒤, 화면 중앙에 가장 가까운 것을 고른다. 벽 너머는 제외한다. 보상 상자(Loot, 이번 주)도 같은 인터페이스라 소생 전용으로 만들지 않는다.
+  - 클라이언트는 `LifeState`를 최대 약 1초 늦게 받는다 (`PlayerState` 기본 복제가 초당 1회). 다운 직후 대상으로 안 잡힐 수 있다. → 12/29: `SetLifeState()`에 `ForceNetUpdate()`를 직접 넣었다. Core 리뷰는 PR에서 받는다.
+- [x] **C-4. UI에 알리기.** 12/29 완료 (자동 실행으로 확인, PIE 확인과 UI 전달은 남음). 대상이 바뀔 때 `OnInteractTargetChanged`를 방송한다. UI는 `GetInteractionText()`로 안내 문구를 띄운다.
+  - 안내에 키를 함께 보여 줄 때는 "E"라고 직접 쓰지 않고, `InteractAction`에 지금 연결된 키를 Enhanced Input에서 읽어 표시한다 (`QueryKeysMappedToAction`). UI에 전달한다. → `GetInteractKey()`로 만들었다. 조종을 시작한 직후 한두 프레임은 빈 키가 나오므로, UI는 문구를 띄울 때마다 읽는다.
   - **소생 진행률은 지금 만들 수 없다.** 소생이 끝나는 시간이 서버 타이머에만 있고 복제되지 않는다. Core·UI와 필요한지 먼저 정한다.
 - [ ] **C-5. 임시 명령 정리.** 연결이 끝나면 Core의 `HBInteract`, `HBStopInteract`를 지운다. 주석에 "Player 파트가 연결하면 지운다"고 적혀 있다. Core 파일이라 C-2 PR에 같이 넣는다.
 

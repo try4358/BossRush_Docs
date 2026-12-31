@@ -92,20 +92,20 @@
 
 브랜치: B, C가 머지된 뒤 `feature/Player/sprint`.
 
-- [ ] **D-1. 입력.** `IA_Sprint` (Digital bool)를 만들고 `IMC_Default`의 왼쪽 Shift, `DA_PlayerInput`의 `SprintAction`에 연결한다. Started에서 질주를 요청하고, Completed·Canceled에서 요청을 푼다.
+- [x] **D-1. 입력.** `IA_Sprint` (Digital bool)를 만들고 `IMC_Default`의 왼쪽 Shift, `DA_PlayerInput`의 `SprintAction`에 연결한다. Started에서 질주를 요청하고, Completed·Canceled에서 요청을 푼다. → 12/31 완료 (PR #33). 조준·사격·재장전 중에 누른 키는 무시하고, 끝난 뒤 다시 눌러야 한다.
   - **토글 방식을 나중에 넣을 수 있게** "질주하고 싶다"는 값(`bSprintRequested`)을 따로 둔다. 키 입력은 이 값만 바꾸고, 실제 질주 여부는 이 값과 `CanSprint()`로 정한다. 토글을 넣을 때는 입력 함수 두 개만 고치면 된다. 설정 값과 화면은 이번 주에 만들지 않는다.
-- [ ] **D-2. 이동 예측.** 조준(`FLAG_Custom_0`)과 같은 구조로 `FLAG_Custom_1`에 싣는다. 고칠 곳은 `UpdateFromCompressedFlags`, `ClientUpdatePositionAfterServerUpdate`, `Clear`, `SetMoveFor`, `CanCombineWith`, `GetCompressedFlags` 여섯 군데다. 하나라도 빠지면 지연이 있을 때 위치가 튄다.
-- [ ] **D-3. 속도와 조건.** `GetMaxSpeed()`에서 질주면 `SprintSpeed`(650). 조건은 `CanSprint()` 한 곳에 모은다.
+- [x] **D-2. 이동 예측.** 조준(`FLAG_Custom_0`)과 같은 구조로 `FLAG_Custom_1`에 싣는다. 고칠 곳은 `UpdateFromCompressedFlags`, `ClientUpdatePositionAfterServerUpdate`, `Clear`, `SetMoveFor`, `CanCombineWith`, `GetCompressedFlags` 여섯 군데다. 하나라도 빠지면 지연이 있을 때 위치가 튄다. → 12/31 완료 (PR #33). 조준이나 사격 자세와 함께 온 질주는 서버가 끈다.
+- [x] **D-3. 속도와 조건.** `GetMaxSpeed()`에서 질주면 `SprintSpeed`(650). 조건은 `CanSprint()` 한 곳에 모은다. → 12/31 완료 (PR #33). 이동 입력과 땅 조건은 `UpdateSprint()`가 본다. 650을 직접 넣지 않고 `SprintSpeed ÷ WalkSpeed` 배율을 곱해, 기본 속도가 바뀌면 질주도 함께 바뀐다. 질주 중 점프하면 공중에서도 질주 속도를 유지한다. 사격 키를 뗀 뒤 유지 시간(0.5초)에 질주하면 사격 자세를 바로 끝낸다.
   - 이동 입력이 있을 때만, 땅에서 시작, 다운·소생 중이 아닐 때
   - 조준·사격·재장전을 시작하면 질주를 멈추고 `bSprintRequested`도 끈다. 다시 질주하려면 키를 다시 눌러야 한다 (재장전 뒤 조준과 같은 규칙)
   - 재장전 중에는 질주할 수 없다. 재장전은 키를 누를 때가 아니라 재장전 태그가 켜질 때 질주를 멈춘다. 탄창이 가득 찼을 때 R키를 눌러도 질주가 끊기지 않는다
   - 평상시에는 몸이 이동 방향을 보므로 옆·뒤 질주를 따로 막지 않는다
-- [ ] **D-4. 상태 태그.** 서버가 `State.Player.Sprinting`을 켜고, `IsSprinting()`은 `IsAiming()`처럼 본인 화면에서는 본인 입력을 돌려준다.
+- [x] **D-4. 상태 태그.** 서버가 `State.Player.Sprinting`을 켜고, `IsSprinting()`은 `IsAiming()`처럼 본인 화면에서는 본인 입력을 돌려준다. → 12/31 완료 (PR #33).
 
 ### E. 애니메이션
 
-- [ ] **E-1. AnimInstance 값.** `UHBPlayerAnimInstance`에 `bIsDowned`, `bIsReviving` (System Spec 3), `bIsSprinting`을 추가한다. → 12/30: `bIsDowned`, `bIsReviving` 완료 (PR #30). `bIsSprinting`은 D와 함께 넣는다.
-- [ ] **E-2. 질주.** Lyra에 질주 동작이 없어 `MM_Rifle_Jog_Fwd`를 빠르게 재생한다. `BS_Player_Rifle_Jog`의 속도 축을 650까지 늘리고 650에 재생 속도 약 1.08로 넣는다 (지금 450에서 0.75). 어색하면 무료 질주 동작을 찾는다.
+- [x] **E-1. AnimInstance 값.** `UHBPlayerAnimInstance`에 `bIsDowned`, `bIsReviving` (System Spec 3), `bIsSprinting`을 추가한다. → 12/30: `bIsDowned`, `bIsReviving` 완료 (PR #30). 12/31: `bIsSprinting` 완료 (PR #33).
+- [x] **E-2. 질주.** Lyra에 질주 동작이 없어 `MM_Rifle_Jog_Fwd`를 빠르게 재생한다. `BS_Player_Rifle_Jog`의 속도 축을 650까지 늘리고 650에 재생 속도 약 1.08로 넣는다 (지금 450에서 0.75). 어색하면 무료 질주 동작을 찾는다. → 12/31 완료 (PR #33). 450(0.75)은 그대로 두고 650(1.08) 샘플을 추가했다.
 - [x] **E-3. 다운·기어가기.** `에셋_후보_목록.md`의 MC Sample Animation Pack(무료)에서 부상 이동, 기어가기 진입을 확인해 리타겟한다. 방법은 3주차 C-1과 같다. **맞는 동작이 있는지는 아직 확인하지 않았다.** 없으면 Lyra `MM_Rifle_Crouch_Idle`, `Crouch_Walk_Fwd`로 대신한다. → 12/30 완료 (PR #30). MC Sample의 `ProneCrawl` 동작을 썼다. 반복본 `am_ProneCrawl_Loop_Fwd_v2`는 원본을 잘라 이음새를 보정한 것이다. 재생 속도는 `GroundSpeed ÷ 70`으로, 조금 미끄러지지만 덜 급해 보이는 값이다 (미끄러지지 않는 값은 52.5).
 - [x] **E-4. 소생하는 자세.** 무료 후보가 없다. Lyra `MM_Rifle_Crouch_Entry`, `Crouch_Idle`, `Crouch_Exit`로 대신한다. 유료 팩을 살지는 v0.1 뒤에 정한다. → 12/30 완료 (PR #30). 웅크리기 대신 MC Sample의 `StandDrillLow` 동작을 썼다. 소생하는 동안 손에 든 무기는 숨긴다.
 - [x] **E-5. ABP_HBPlayer 연결.** 다운과 소생은 전신 자세다. 다운·소생 중에는 에임 오프셋을 끄고, 재장전·사격 몽타주가 남지 않는지 본다. → 12/30 완료 (PR #30). 최종 출력 앞에 전신 스테이트 머신 `FullBody`를 두었다. 엎드리기·일어나기 중에는 이동과 점프를 막는다. 코드가 상태 이름으로 찾으므로 `FullBody`, `Normal`, `Prone`, `ReviveExit`의 이름을 바꾸지 않는다.
@@ -121,12 +121,12 @@
 
 PIE: Play As Listen Server, 2인. 호스트와 클라이언트가 각각 다운·소생하는 쪽을 해 본다.
 
-- [x] **G-1.** 체력이 0이 되면 양쪽 화면에서 다운 자세가 보이고, 120으로 기어간다. 조준·사격·재장전·점프·질주가 되지 않는다. → 12/30 확인. 질주는 아직 없어 D를 만든 뒤 다시 본다.
+- [x] **G-1.** 체력이 0이 되면 양쪽 화면에서 다운 자세가 보이고, 120으로 기어간다. 조준·사격·재장전·점프·질주가 되지 않는다. → 12/30 확인. 12/31: 다운 중 질주가 막히는 것도 확인.
 - [x] **G-2.** 조준하거나 연사하는 도중 다운돼도 조준과 사격이 바로 풀린다. → 12/30 확인.
 - [x] **G-3.** 상호작용 키(기본 E)를 4초 누르면 소생되고 체력이 30이다. 소생된 뒤 이동·조준·사격이 정상이다. → 12/30 확인.
 - [x] **G-4.** 키를 떼거나 소생하는 쪽이 맞으면 취소되고, 소생하던 사람이 바로 움직일 수 있다. → 12/30 확인.
-- [ ] **G-5.** 질주 650, 놓으면 450. 조준·사격·재장전을 시작하면 질주가 풀리고, 키를 계속 누르고 있어도 저절로 다시 켜지지 않는다. 상대 화면에서도 발이 크게 미끄러지지 않는다.
-- [ ] **G-6.** `NetEmulation.PktLag 100`에서 질주를 반복해도 위치가 튀지 않는다 (`p.NetShowCorrections 1`).
+- [x] **G-5.** 질주 650, 놓으면 450. 조준·사격·재장전을 시작하면 질주가 풀리고, 키를 계속 누르고 있어도 저절로 다시 켜지지 않는다. 상대 화면에서도 발이 크게 미끄러지지 않는다. → 12/31 확인.
+- [x] **G-6.** `NetEmulation.PktLag 100`에서 질주를 반복해도 위치가 튀지 않는다 (`p.NetShowCorrections 1`). → 12/31 확인.
 - [ ] **G-7.** 30초 동안 소생하지 않으면 사망하고, 그 캐릭터의 무기가 남지 않는다.
 
 ### H. 마무리
@@ -144,7 +144,7 @@ PIE: Play As Listen Server, 2인. 호스트와 클라이언트가 각각 다운�
 | 월 12/28 | A-1 ~ A-3, B-1 ~ B-3. Core(거리 값, 진행률)와 Combat(무기 메시)에 확인 |
 | 화 12/29 | B-4, B-5, C-1 ~ C-5 (완료, PR #29 머지) |
 | 수 12/30 | E-3 에셋 확인 (12/29에서 넘어옴), E-1, E-3 ~ E-5, G-1 ~ G-4 (완료, PR #30 머지. E-1의 `bIsSprinting`만 D로 넘김), E-7 (PR #31 머지) |
-| 목 12/31 | D, E-2, G-5, G-6 |
+| 목 12/31 | D, E-1의 `bIsSprinting`, E-2, G-5, G-6 (완료, PR #33 열림) |
 | 금 1/1 | G-7, F-1, 나온 문제 수정, 두 번째 PR, H |
 
 다운·소생을 질주보다 먼저 한다. 다운·소생이 없으면 v0.1 한 판을 끝까지 돌릴 수 없지만, 질주는 없어도 돌아간다. 시간이 모자라면 E-3·E-4의 자세를 임시 동작으로 두고, D는 5주차로 넘긴다.
